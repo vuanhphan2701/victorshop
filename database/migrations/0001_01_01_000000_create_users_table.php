@@ -7,8 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Consolidated migration: users table with ALL columns.
-     * Sources merged: create_users + account_lock_fields + otp_fields + user_management_fields
+     * Run the migrations.
      */
     public function up(): void
     {
@@ -16,39 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-
-            // --- Role & Status ---
-            $table->enum('role', ['worker', 'employer', 'both'])->default('worker');
-            $table->enum('status', ['active', 'banned', 'suspended'])->default('active');
-
-            // --- Contact & Location ---
-            $table->string('phone')->nullable();
-            $table->string('city')->nullable();
-            $table->string('province')->nullable();
-            $table->string('zalo_id')->nullable();
-
-            // --- Profile & KYC ---
-            $table->decimal('rating', 3, 2)->default(0.00);
-            $table->boolean('is_verified')->default(false);
-            $table->string('identity_card_number')->nullable();
-            $table->string('identity_card_front')->nullable();
-            $table->string('identity_card_back')->nullable();
-            $table->string('cv_path')->nullable();
-
-            // --- Admin Management ---
-            $table->text('rejection_reason')->nullable();
-            $table->timestamp('banned_at')->nullable();
-            $table->timestamp('suspended_until')->nullable();
-
-            // --- Email Verification ---
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('email_verification_otp', 10)->nullable();
-            $table->timestamp('email_verification_otp_expires_at')->nullable();
-
-            // --- Auth ---
             $table->string('password');
-            $table->integer('failed_login_attempts')->default(0);
-            $table->timestamp('locked_until')->nullable();
+            $table->boolean('is_admin')->default(false)->index();
             $table->rememberToken();
             $table->timestamps();
         });

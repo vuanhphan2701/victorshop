@@ -1,20 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "victorshop/victorshop",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "description": "VictorShop - Nền tảng cung cấp gói dịch vụ và tài khoản số chính hãng.",
+    "keywords": ["victorshop", "laravel", "digital-services"],
+    "license": "proprietary",
     "require": {
         "php": "^8.2",
-        "bacon/bacon-qr-code": "^3.1",
         "laravel/framework": "^12.0",
-        "laravel/sanctum": "^4.3",
-        "laravel/tinker": "^2.10.1",
-        "php-open-source-saver/jwt-auth": "2.8.0",
-        "pragmarx/google2fa-laravel": "3.0.1"
+        "laravel/tinker": "^2.10.1"
     },
-
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.2.2",
@@ -28,8 +23,7 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/",
-            "Core\\": "core/"
+            "Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
@@ -75,7 +69,13 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": []
+            "dont-discover": [
+                "laravel/sanctum",
+                "laravel/sentinel",
+                "laravel/telescope",
+                "php-open-source-saver/jwt-auth",
+                "pragmarx/google2fa-laravel"
+            ]
         }
     },
     "config": {
