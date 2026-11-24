@@ -1,7 +1,65 @@
 <?php
 
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\ZaloRedirectController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return response('VictorShop');
-})->name('home');
+/*
+|--------------------------------------------------------------------------
+| Public Storefront Routes
+|--------------------------------------------------------------------------
+*/
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/dich-vu/{slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('/chinh-sach-bao-hanh', [HomeController::class, 'policy'])->name('policy');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+Route::post('/go-zalo', [ZaloRedirectController::class, 'store'])
+    ->middleware('throttle:go-zalo')
+    ->name('go-zalo');
+
+/*
+|--------------------------------------------------------------------------
+| Admin Panel Routes (/quan-tri)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('quan-tri')->name('admin.')->group(function (): void {
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/dang-nhap', [AdminAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/dang-nhap', [AdminAuthController::class, 'login'])
+            ->middleware('throttle:admin-login')
+            ->name('login.submit');
+    });
+
+    Route::middleware(['auth', 'is_admin'])->group(function (): void {
+        Route::post('/dang-xuat', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('categories', AdminCategoryController::class)->except(['show']);
+
+        Route::resource('services', AdminServiceController::class)->except(['show']);
+        Route::put('/services/{service}/plans', [AdminServiceController::class, 'updatePlans'])
+            ->name('services.plans.update');
+
+        Route::get('/orders/export-csv', [AdminOrderController::class, 'exportCsv'])->name('orders.export-csv');
+        Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::resource('orders', AdminOrderController::class)->except(['show']);
+
+        Route::get('/leads', [AdminLeadController::class, 'index'])->name('leads.index');
+
+        Route::resource('faqs', AdminFaqController::class)->except(['show']);
+
+        Route::get('/settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [AdminSettingController::class, 'update'])->name('settings.update');
+    });
+});
