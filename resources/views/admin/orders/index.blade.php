@@ -1,0 +1,138 @@
+@extends('admin.layouts.app')
+
+@section('title', 'Quản lý đơn hàng')
+
+@section('content')
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-[#16202E]">Đơn hàng chốt qua Zalo</h1>
+            <p class="text-sm text-[#16202E]/70">Lưu trữ thông tin khách mua, theo dõi thời hạn bảo hành và xuất báo cáo CSV.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+            <a href="{{ route('admin.orders.export-csv', request()->query()) }}" class="inline-flex items-center h-10 px-4 text-sm font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px]">
+                Xuất file CSV
+            </a>
+            <a href="{{ route('admin.orders.create') }}" class="inline-flex items-center h-10 px-4 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px]">
+                + Nhập đơn hàng mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <form action="{{ route('admin.orders.index') }}" method="GET" class="bg-white border border-[#E3E8EF] rounded-[12px] p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <input
+            type="search"
+            name="q"
+            value="{{ $filters['q'] }}"
+            placeholder="Tìm mã đơn, Zalo, tên khách..."
+            class="h-10 px-3.5 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+        >
+
+        <select name="status" class="h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none">
+            <option value="">Tất cả trạng thái</option>
+            @foreach($statuses as $key => $label)
+                <option value="{{ $key }}" {{ $filters['status'] === $key ? 'selected' : '' }}>{{ $label }}</option>
+            @endforeach
+        </select>
+
+        <input
+            type="date"
+            name="date_from"
+            value="{{ $filters['date_from'] }}"
+            class="h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+        >
+
+        <input
+            type="date"
+            name="date_to"
+            value="{{ $filters['date_to'] }}"
+            class="h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+        >
+
+        <div class="flex items-center gap-2">
+            <button type="submit" class="h-10 px-4 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer flex-1">
+                Lọc đơn
+            </button>
+            @if($filters['q'] !== '' || $filters['status'] !== '' || $filters['date_from'] !== '' || $filters['date_to'] !== '')
+                <a href="{{ route('admin.orders.index') }}" class="h-10 px-3 inline-flex items-center text-xs font-medium text-[#0068FF] hover:underline">
+                    Xóa
+                </a>
+            @endif
+        </div>
+    </form>
+
+    <!-- Orders Table -->
+    <div class="bg-white border border-[#E3E8EF] rounded-[12px] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-[#F5F7FA] border-b border-[#E3E8EF] text-xs uppercase text-[#16202E]/70">
+                    <tr>
+                        <th class="py-3 px-4">Mã đơn</th>
+                        <th class="py-3 px-4">Khách hàng / Zalo</th>
+                        <th class="py-3 px-4">Dịch vụ & Gói</th>
+                        <th class="py-3 px-4">Giá tiền</th>
+                        <th class="py-3 px-4">Trạng thái</th>
+                        <th class="py-3 px-4">Ngày tạo</th>
+                        <th class="py-3 px-4 text-right">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E3E8EF]">
+                    @forelse($orders as $order)
+                        <tr>
+                            <td class="py-3 px-4 font-bold text-[#16202E] whitespace-nowrap">{{ $order->code }}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-semibold text-[#16202E]">{{ $order->customer_name }}</div>
+                                <div class="text-xs text-[#16202E]/70">Zalo: {{ $order->customer_zalo }}</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="font-medium text-[#16202E]">{{ $order->service?->name ?? '—' }}</div>
+                                <div class="text-xs text-[#16202E]/70">
+                                    {{ $order->servicePlan?->name ?? 'Tùy chọn' }} • {{ $order->duration_months }} tháng
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 font-semibold text-[#0068FF] whitespace-nowrap">{{ $order->formatted_price }}</td>
+                            <td class="py-3 px-4">
+                                <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="inline-flex items-center gap-1.5">
+                                    @csrf
+                                    @method('PATCH')
+                                    <select
+                                        name="status"
+                                        onchange="this.form.submit()"
+                                        class="h-8 px-2 text-xs font-medium bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:border-[#0068FF] focus:outline-none"
+                                    >
+                                        @foreach($statuses as $stKey => $stLabel)
+                                            <option value="{{ $stKey }}" {{ $order->status === $stKey ? 'selected' : '' }}>
+                                                {{ $stLabel }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-[#16202E]/70 whitespace-nowrap">
+                                {{ $order->created_at?->format('d/m/Y H:i') }}
+                            </td>
+                            <td class="py-3 px-4 text-right space-x-3 whitespace-nowrap">
+                                <a href="{{ route('admin.orders.edit', $order) }}" class="text-xs font-semibold text-[#0068FF] hover:underline">Sửa</a>
+                                <form action="{{ route('admin.orders.destroy', $order) }}" method="POST" class="inline" onsubmit="return confirm('Xóa đơn hàng {{ $order->code }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-[#16202E]/60">Chưa có đơn hàng nào khớp bộ lọc.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($orders->hasPages())
+            <div class="p-4 border-t border-[#E3E8EF]">
+                {{ $orders->links() }}
+            </div>
+        @endif
+    </div>
+@endsection
