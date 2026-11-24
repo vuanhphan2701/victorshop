@@ -13,9 +13,13 @@ class Order extends Model
     use HasFactory, SoftDeletes;
 
     public const STATUS_NEW = 'new';
+
     public const STATUS_CONTACTED = 'contacted';
+
     public const STATUS_PAID = 'paid';
+
     public const STATUS_DELIVERED = 'delivered';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const STATUSES = [
@@ -63,9 +67,9 @@ class Order extends Model
 
     public static function generateUniqueCode(): string
     {
-        $prefix = 'VS' . date('y');
+        $prefix = 'VS'.date('y');
         $lastOrder = static::withTrashed()
-            ->where('code', 'like', $prefix . '%')
+            ->where('code', 'like', $prefix.'%')
             ->orderByDesc('id')
             ->first();
 
@@ -75,7 +79,7 @@ class Order extends Model
         }
 
         do {
-            $code = $prefix . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
+            $code = $prefix.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
             $nextNumber++;
         } while (static::withTrashed()->where('code', $code)->exists());
 
@@ -99,7 +103,7 @@ class Order extends Model
 
     public function getFormattedPriceAttribute(): string
     {
-        return number_format((int) $this->price, 0, ',', '.') . 'đ';
+        return number_format((int) $this->price, 0, ',', '.').'đ';
     }
 
     public function getStatusLabelAttribute(): string

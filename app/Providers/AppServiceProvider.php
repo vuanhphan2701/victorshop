@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('admin-login', function (Request $request): Limit {
             $email = mb_strtolower((string) $request->input('email', ''));
 
-            return Limit::perMinute(5)->by($email . '|' . $request->ip());
+            return Limit::perMinute(5)->by($email.'|'.$request->ip());
         });
     }
 }

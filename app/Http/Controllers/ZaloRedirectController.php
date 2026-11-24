@@ -11,8 +11,7 @@ class ZaloRedirectController extends Controller
 {
     public function __construct(
         protected ZaloLeadService $zaloLeadService
-    ) {
-    }
+    ) {}
 
     /**
      * Validate request, record lead in database with server-verified price,

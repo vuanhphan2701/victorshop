@@ -111,7 +111,7 @@ class OrderController extends Controller
     public function exportCsv(Request $request): StreamedResponse
     {
         $orders = $this->buildFilteredQuery($request)->get();
-        $filename = 'victorshop-orders-' . now()->format('Ymd-His') . '.csv';
+        $filename = 'victorshop-orders-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($orders): void {
             $handle = fopen('php://output', 'w');
@@ -171,9 +171,9 @@ class OrderController extends Controller
             ->with(['service:id,name,slug', 'servicePlan:id,name,tier'])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $q) use ($search): void {
-                    $q->where('code', 'like', '%' . $search . '%')
-                        ->orWhere('customer_zalo', 'like', '%' . $search . '%')
-                        ->orWhere('customer_name', 'like', '%' . $search . '%');
+                    $q->where('code', 'like', '%'.$search.'%')
+                        ->orWhere('customer_zalo', 'like', '%'.$search.'%')
+                        ->orWhere('customer_name', 'like', '%'.$search.'%');
                 });
             })
             ->when($status !== '' && array_key_exists($status, Order::STATUSES), function (Builder $query) use ($status): void {

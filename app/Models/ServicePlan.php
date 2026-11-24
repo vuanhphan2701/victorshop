@@ -13,7 +13,9 @@ class ServicePlan extends Model
     use HasFactory;
 
     public const TIER_BASIC = 'basic';
+
     public const TIER_PRO = 'pro';
+
     public const TIER_VIP = 'vip';
 
     public const TIERS = [
@@ -89,7 +91,7 @@ class ServicePlan extends Model
             return 'Liên hệ';
         }
 
-        return number_format($price, 0, ',', '.') . 'đ';
+        return number_format($price, 0, ',', '.').'đ';
     }
 
     public function getFormattedPrice1mAttribute(): string

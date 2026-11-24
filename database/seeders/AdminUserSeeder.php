@@ -21,6 +21,7 @@ class AdminUserSeeder extends Seeder
             if ($this->command) {
                 $this->command->warn('Bỏ qua tạo tài khoản Admin vì ADMIN_EMAIL hoặc ADMIN_PASSWORD chưa được cấu hình trong .env');
             }
+
             return;
         }
 

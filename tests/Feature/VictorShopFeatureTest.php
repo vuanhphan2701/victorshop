@@ -296,7 +296,7 @@ class VictorShopFeatureTest extends TestCase
                 'vip' => [
                     'name' => 'Gói VIP',
                     'description' => 'Canva Chủ Đội',
-                    'features_text' => "Quản lý thành viên riêng",
+                    'features_text' => 'Quản lý thành viên riêng',
                     'price_1m' => '',
                     'price_3m' => '',
                     'price_12m' => '',

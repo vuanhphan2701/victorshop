@@ -58,7 +58,7 @@ class ZaloLeadService
 
         $rawPhone = (string) Setting::getValue('zalo_phone', (string) env('ZALO_PHONE', '0901809114'));
         $zaloPhone = preg_replace('/[^0-9]/', '', $rawPhone) ?: '0901809114';
-        $zaloUrl = 'https://zalo.me/' . $zaloPhone;
+        $zaloUrl = 'https://zalo.me/'.$zaloPhone;
 
         $message = $this->buildMessage($service, $plan, $duration, $priceAtClick);
 

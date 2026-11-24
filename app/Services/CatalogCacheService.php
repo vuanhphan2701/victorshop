@@ -12,8 +12,11 @@ use Illuminate\Support\Facades\Cache;
 class CatalogCacheService
 {
     public const KEY_ACTIVE_CATEGORIES = 'victorshop:catalog:categories';
+
     public const KEY_ACTIVE_SERVICES = 'victorshop:catalog:services';
+
     public const KEY_ACTIVE_FAQS = 'victorshop:catalog:faqs';
+
     public const TTL_SECONDS = 3600;
 
     /**

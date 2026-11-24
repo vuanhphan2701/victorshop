@@ -25,7 +25,7 @@ class ServiceController extends Controller
         $services = Service::query()
             ->with(['category:id,name', 'plans'])
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%' . $search . '%'))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
             ->ordered()
             ->paginate(25)
             ->withQueryString();

@@ -11,8 +11,7 @@ class HomeController extends Controller
 {
     public function __construct(
         protected CatalogCacheService $catalogCache
-    ) {
-    }
+    ) {}
 
     /**
      * Render the homepage with active categories, filtered services, and FAQs.

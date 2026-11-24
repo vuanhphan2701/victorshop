@@ -61,7 +61,7 @@ class Service extends Model
             ->when($ignoreId, fn (Builder $q) => $q->where('id', '!=', $ignoreId))
             ->exists()
         ) {
-            $slug = $baseSlug . '-' . $counter;
+            $slug = $baseSlug.'-'.$counter;
             $counter++;
         }
 
@@ -118,7 +118,7 @@ class Service extends Model
             return $this->logo_path;
         }
 
-        return asset('storage/' . ltrim($this->logo_path, '/'));
+        return asset('storage/'.ltrim($this->logo_path, '/'));
     }
 
     public function getInitialLetterAttribute(): string
@@ -157,6 +157,6 @@ class Service extends Model
             return 'Liên hệ';
         }
 
-        return 'Từ ' . number_format($minPrice, 0, ',', '.') . 'đ';
+        return 'Từ '.number_format($minPrice, 0, ',', '.').'đ';
     }
 }
