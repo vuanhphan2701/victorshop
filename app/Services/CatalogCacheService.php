@@ -34,13 +34,14 @@ class CatalogCacheService
     }
 
     /**
-     * Get all active services with eager-loaded category and activePlans.
+     * Get all active services (belonging to an active category) with eager-loaded category and activePlans.
      */
     public function getAllActiveServices(): Collection
     {
         return Cache::remember(self::KEY_ACTIVE_SERVICES, self::TTL_SECONDS, function (): Collection {
             return Service::query()
                 ->active()
+                ->whereHas('category', fn ($q) => $q->active())
                 ->with([
                     'category:id,name,slug,sort_order',
                     'activePlans',

@@ -14,6 +14,7 @@ class SitemapController extends Controller
     {
         $services = Service::query()
             ->active()
+            ->whereHas('category', fn ($q) => $q->active())
             ->ordered()
             ->select(['slug', 'updated_at'])
             ->get();

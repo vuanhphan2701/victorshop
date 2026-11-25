@@ -29,6 +29,7 @@ Route::get('/dich-vu/{slug}', fn (string $slug) => redirect()->route('services.s
 Route::get('/chinh-sach-bao-hanh', fn () => redirect()->route('policy', [], 301));
 Route::get('/quan-tri', fn () => redirect('/admin', 301));
 Route::get('/quan-tri/dang-nhap', fn () => redirect('/admin/login', 301));
+Route::get('/quan-tri/{any}', fn (string $any) => redirect('/admin/'.$any, 301))->where('any', '.*');
 
 Route::post('/go-zalo', [ZaloRedirectController::class, 'store'])
     ->middleware('throttle:go-zalo')

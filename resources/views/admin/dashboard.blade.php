@@ -19,7 +19,7 @@
     </div>
 
     <!-- Stats Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-5">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Lead hôm nay</p>
             <p class="text-3xl font-bold text-[#0068FF] mt-2">{{ number_format($leadsToday) }}</p>
@@ -40,8 +40,14 @@
 
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-5">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Đơn chờ xử lý</p>
-            <p class="text-3xl font-bold text-[#0068FF] mt-2">{{ number_format($pendingOrdersCount) }}</p>
+            <p class="text-3xl font-bold text-[#16202E] mt-2">{{ number_format($pendingOrdersCount) }}</p>
             <p class="text-xs text-[#16202E]/60 mt-1">Tổng dịch vụ: {{ $totalServicesCount }}</p>
+        </div>
+
+        <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Doanh thu đã chốt</p>
+            <p class="text-2xl font-bold text-[#0068FF] mt-2">{{ number_format($totalRevenue, 0, ',', '.') }}đ</p>
+            <p class="text-xs text-[#16202E]/60 mt-1">Đã hoàn tất: {{ number_format($completedOrdersCount) }} đơn</p>
         </div>
     </div>
 

@@ -62,9 +62,15 @@ class ServicePlanBulkUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $serviceId = $this->route('service')?->id ?? $this->route('service');
+
         return [
             'plans' => ['required', 'array'],
-            'plans.*.id' => ['nullable', 'integer'],
+            'plans.*.id' => [
+                'nullable',
+                'integer',
+                Rule::exists('service_plans', 'id')->where('service_id', $serviceId),
+            ],
             'plans.*.tier' => ['nullable', 'string', Rule::in(array_keys(ServicePlan::TIERS))],
             'plans.*.name' => ['required', 'string', 'max:255'],
             'plans.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -88,6 +94,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'plans.*.id.exists' => 'Gói dịch vụ không hợp lệ hoặc không thuộc dịch vụ đang chỉnh sửa.',
             'plans.*.name.required' => 'Tên gói dịch vụ không được để trống.',
             'plans.*.image.image' => 'Ảnh gói phải là file hình ảnh hợp lệ (JPG, PNG, WEBP).',
             'plans.*.image.mimes' => 'Ảnh gói chỉ chấp nhận định dạng an toàn JPG, PNG hoặc WEBP.',

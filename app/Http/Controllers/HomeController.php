@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Setting;
 use App\Services\CatalogCacheService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -16,15 +17,23 @@ class HomeController extends Controller
     /**
      * Render the homepage with active categories, filtered services, and FAQs.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
+        if ($request->has('nhom') && ! $request->has('category')) {
+            $query = $request->query();
+            $query['category'] = $query['nhom'];
+            unset($query['nhom']);
+
+            return redirect()->route('home', array_filter($query), 301);
+        }
+
         $categories = $this->catalogCache->getActiveCategories();
         $allServices = $this->catalogCache->getAllActiveServices();
         $faqs = $this->catalogCache->getActiveFaqs();
         $settings = Setting::getAllCached();
 
         $search = trim((string) $request->query('q', ''));
-        $activeCategorySlug = trim((string) $request->query('category', $request->query('nhom', '')));
+        $activeCategorySlug = trim((string) $request->query('category', ''));
 
         $selectedCategory = null;
         if ($activeCategorySlug !== '') {

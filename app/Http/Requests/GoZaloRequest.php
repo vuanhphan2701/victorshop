@@ -23,9 +23,26 @@ class GoZaloRequest extends FormRequest
      */
     public function rules(): array
     {
+        $serviceId = $this->integer('service_id');
+
+        $planExistsRule = Rule::exists('service_plans', 'id')
+            ->where('is_active', true);
+
+        if ($serviceId > 0) {
+            $planExistsRule->where('service_id', $serviceId);
+        }
+
         return [
-            'service_id' => ['nullable', 'integer', 'exists:services,id'],
-            'service_plan_id' => ['nullable', 'integer', 'exists:service_plans,id'],
+            'service_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('services', 'id')->where('is_active', true)->whereNull('deleted_at'),
+            ],
+            'service_plan_id' => [
+                'nullable',
+                'integer',
+                $planExistsRule,
+            ],
             'duration' => ['nullable', 'integer', Rule::in([1, 3, 12])],
             'referrer' => ['nullable', 'string', 'max:500'],
             'utm_source' => ['nullable', 'string', 'max:100'],

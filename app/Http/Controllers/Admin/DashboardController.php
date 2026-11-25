@@ -65,6 +65,14 @@ class DashboardController extends Controller
             ->whereIn('status', [Order::STATUS_NEW, Order::STATUS_CONTACTED])
             ->count();
 
+        $completedOrdersCount = Order::query()
+            ->whereIn('status', [Order::STATUS_PAID, Order::STATUS_DELIVERED])
+            ->count();
+
+        $totalRevenue = (int) Order::query()
+            ->whereIn('status', [Order::STATUS_PAID, Order::STATUS_DELIVERED])
+            ->sum('price');
+
         $totalServicesCount = Service::query()->count();
 
         return view('admin.dashboard', [
@@ -74,6 +82,8 @@ class DashboardController extends Controller
             'topServices' => $topServices,
             'pendingOrders' => $pendingOrders,
             'pendingOrdersCount' => $pendingOrdersCount,
+            'completedOrdersCount' => $completedOrdersCount,
+            'totalRevenue' => $totalRevenue,
             'totalServicesCount' => $totalServicesCount,
         ]);
     }

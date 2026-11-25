@@ -511,4 +511,163 @@ class VictorShopFeatureTest extends TestCase
             ->assertSee('Đã nâng cấp mail minh@gmail.com')
             ->assertSee('Chị Lan');
     }
+
+    public function test_inactive_categories_services_and_plans_are_hidden_and_blocked_from_go_zalo(): void
+    {
+        $activeCategory = Category::query()->create([
+            'name' => 'Active Category',
+            'slug' => 'active-category',
+            'is_active' => true,
+        ]);
+
+        $inactiveCategory = Category::query()->create([
+            'name' => 'Hidden Category',
+            'slug' => 'hidden-category',
+            'is_active' => false,
+        ]);
+
+        // Service inside an inactive category must not appear on homepage or detail page
+        $serviceInInactiveCat = Service::query()->create([
+            'category_id' => $inactiveCategory->id,
+            'name' => 'Secret Service In Hidden Cat',
+            'slug' => 'secret-service-hidden-cat',
+            'is_active' => true,
+        ]);
+
+        $inactiveService = Service::query()->create([
+            'category_id' => $activeCategory->id,
+            'name' => 'Disabled Service',
+            'slug' => 'disabled-service',
+            'is_active' => false,
+        ]);
+
+        $activeService = Service::query()->create([
+            'category_id' => $activeCategory->id,
+            'name' => 'Public Service',
+            'slug' => 'public-service',
+            'is_active' => true,
+        ]);
+
+        $inactivePlan = ServicePlan::query()->create([
+            'service_id' => $activeService->id,
+            'tier' => ServicePlan::TIER_BASIC,
+            'name' => 'Hidden Plan 50k',
+            'price_1m' => 50000,
+            'is_active' => false,
+        ]);
+
+        $activePlan = ServicePlan::query()->create([
+            'service_id' => $activeService->id,
+            'tier' => ServicePlan::TIER_PRO,
+            'name' => 'Visible Plan 150k',
+            'price_1m' => 150000,
+            'is_active' => true,
+        ]);
+
+        // Homepage must only show Public Service with starting price from activePlan (150.000đ, not 50.000đ)
+        $home = $this->get('/');
+        $home->assertStatus(200)
+            ->assertSee('Public Service')
+            ->assertSee('Từ 150.000đ')
+            ->assertDontSee('Từ 50.000đ')
+            ->assertDontSee('Hidden Category')
+            ->assertDontSee('Secret Service In Hidden Cat')
+            ->assertDontSee('Disabled Service');
+
+        // Detail pages for inactive service or service in inactive category must return 404
+        $this->get('/services/disabled-service')->assertStatus(404);
+        $this->get('/services/secret-service-hidden-cat')->assertStatus(404);
+
+        // Detail page for active service must hide inactive plan
+        $this->get('/services/public-service')
+            ->assertStatus(200)
+            ->assertSee('Visible Plan 150k')
+            ->assertDontSee('Hidden Plan 50k');
+
+        // POST /go-zalo must reject inactive service_plan_id or mismatched service_id/service_plan_id with 422
+        $this->postJson('/go-zalo', [
+            'service_id' => $activeService->id,
+            'service_plan_id' => $inactivePlan->id,
+        ])->assertStatus(422);
+
+        $this->postJson('/go-zalo', [
+            'service_id' => $serviceInInactiveCat->id,
+            'service_plan_id' => $activePlan->id,
+        ])->assertStatus(422);
+    }
+
+    public function test_idor_protection_in_update_plans_and_legacy_301_redirects_and_dashboard_revenue(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->create([
+            'name' => 'AI',
+            'slug' => 'ai',
+            'is_active' => true,
+        ]);
+
+        $serviceA = Service::query()->create(['category_id' => $category->id, 'name' => 'Service A', 'slug' => 'service-a']);
+        $serviceB = Service::query()->create(['category_id' => $category->id, 'name' => 'Service B', 'slug' => 'service-b']);
+        $planB = ServicePlan::query()->create([
+            'service_id' => $serviceB->id,
+            'tier' => ServicePlan::TIER_PRO,
+            'name' => 'Original Plan B',
+            'price_1m' => 200000,
+        ]);
+
+        // 1. Attempting to pass Service B's plan ID into Service A's bulk update must fail validation (422 / session error)
+        $idorResponse = $this->actingAs($admin)->put(route('admin.services.plans.update', $serviceA), [
+            'plans' => [
+                0 => [
+                    'id' => $planB->id,
+                    'tier' => 'pro',
+                    'name' => 'Hacked Plan B',
+                    'price_1m' => '1000',
+                    'is_active' => '1',
+                ],
+            ],
+        ]);
+        $idorResponse->assertSessionHasErrors('plans.0.id');
+        $this->assertSame('Original Plan B', $planB->fresh()->name);
+
+        // 2. Dashboard revenue calculation only sums paid and delivered orders, excluding new/contacted/cancelled
+        Order::query()->create([
+            'customer_name' => 'Buyer 1',
+            'customer_zalo' => '0901111111',
+            'service_id' => $serviceA->id,
+            'duration_months' => 1,
+            'price' => 150000,
+            'status' => Order::STATUS_DELIVERED,
+        ]);
+        Order::query()->create([
+            'customer_name' => 'Buyer 2',
+            'customer_zalo' => '0902222222',
+            'service_id' => $serviceA->id,
+            'duration_months' => 1,
+            'price' => 250000,
+            'status' => Order::STATUS_PAID,
+        ]);
+        Order::query()->create([
+            'customer_name' => 'Cancelled Buyer',
+            'customer_zalo' => '0903333333',
+            'service_id' => $serviceA->id,
+            'duration_months' => 1,
+            'price' => 999000,
+            'status' => Order::STATUS_CANCELLED,
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('400.000đ')
+            ->assertSee('Đã hoàn tất: 2 đơn')
+            ->assertHeader('Content-Security-Policy');
+
+        // 3. Legacy Vietnamese URLs must 301-redirect to English URLs
+        $this->get('/quan-tri')->assertRedirect('/admin');
+        $this->get('/quan-tri/dang-nhap')->assertRedirect('/admin/login');
+        $this->get('/quan-tri/services')->assertRedirect('/admin/services');
+        $this->get('/dich-vu/service-a')->assertRedirect('/services/service-a');
+        $this->get('/chinh-sach-bao-hanh')->assertRedirect('/warranty-policy');
+        $this->get('/?nhom=ai')->assertRedirect(route('home', ['category' => 'ai']));
+    }
 }

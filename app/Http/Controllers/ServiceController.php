@@ -15,6 +15,7 @@ class ServiceController extends Controller
     {
         $service = Service::query()
             ->active()
+            ->whereHas('category', fn ($q) => $q->active())
             ->with([
                 'category:id,name,slug',
                 'activePlans',
@@ -24,6 +25,7 @@ class ServiceController extends Controller
 
         $relatedServices = Service::query()
             ->active()
+            ->whereHas('category', fn ($q) => $q->active())
             ->with(['category:id,name,slug', 'activePlans'])
             ->where('category_id', $service->category_id)
             ->where('id', '!=', $service->id)
