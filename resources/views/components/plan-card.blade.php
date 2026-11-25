@@ -1,26 +1,16 @@
-@props(['plan', 'service', 'defaultDuration' => 1, 'zaloPhone' => '0901809114', 'useDurationSwitcher' => false])
+@props(['plan', 'service', 'zaloPhone' => '0901809114'])
 
 @php
-    $initialPrice = $useDurationSwitcher ? $plan->getPriceForDuration($defaultDuration) : $plan->primary_price;
-    $initialFormatted = $useDurationSwitcher ? $plan->getFormattedPriceForDuration($defaultDuration) : $plan->formatted_primary_price;
-    $isPro = $plan->tier === \App\Models\ServicePlan::TIER_PRO;
-    $isVip = $plan->tier === \App\Models\ServicePlan::TIER_VIP;
+    $primaryPrice = $plan->primary_price;
+    $formattedPrice = $plan->formatted_primary_price;
     $isOutOfStock = $plan->isOutOfStock();
     $planImageUrl = $plan->image_url ?? $service->logo_url;
 @endphp
 
 <div
     data-plan-card
-    data-multi-duration="{{ $useDurationSwitcher ? '1' : '0' }}"
     data-out-of-stock="{{ $isOutOfStock ? '1' : '0' }}"
-    data-tier="{{ $plan->tier }}"
-    data-price-1m="{{ $plan->formatted_price_1m }}"
-    data-price-3m="{{ $plan->formatted_price_3m }}"
-    data-price-12m="{{ $plan->formatted_price_12m }}"
-    data-raw-price-1m="{{ $plan->price_1m ?? '' }}"
-    data-raw-price-3m="{{ $plan->price_3m ?? '' }}"
-    data-raw-price-12m="{{ $plan->price_12m ?? '' }}"
-    class="flex flex-col justify-between bg-white rounded-[12px] p-5 border {{ $isPro ? 'border-[#0068FF]' : 'border-[#E3E8EF]' }} hover:border-[#0068FF] transition-colors"
+    class="flex flex-col justify-between bg-white rounded-[12px] p-5 border border-[#E3E8EF] hover:border-[#0068FF] transition-colors"
 >
     <div>
         <!-- Compact Header: Brand Avatar + Plan Name + Stock -->
@@ -47,20 +37,22 @@
                         {{ $plan->name }}
                     </h3>
 
-                    <!-- Compact Badges: Duration & Warranty (single place, no repetition) -->
-                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        @if(!empty($plan->duration_label))
-                            <span class="px-2 py-0.5 text-xs font-medium text-[#16202E]/80 bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
-                                {{ $plan->duration_label }}
-                            </span>
-                        @endif
+                    <!-- Optional Note Badges: Duration & Warranty (only if filled for this specific plan) -->
+                    @if(!empty($plan->duration_label) || !empty($plan->warranty_label))
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            @if(!empty($plan->duration_label))
+                                <span class="px-2 py-0.5 text-xs font-medium text-[#16202E]/80 bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
+                                    {{ $plan->duration_label }}
+                                </span>
+                            @endif
 
-                        @if(!empty($plan->warranty_label))
-                            <span class="px-2 py-0.5 text-xs font-medium text-[#0068FF] bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
-                                {{ $plan->warranty_label }}
-                            </span>
-                        @endif
-                    </div>
+                            @if(!empty($plan->warranty_label))
+                                <span class="px-2 py-0.5 text-xs font-medium text-[#0068FF] bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
+                                    {{ $plan->warranty_label }}
+                                </span>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -72,22 +64,9 @@
 
         <!-- Price Block -->
         <div class="mt-4 pt-3.5 border-t border-[#E3E8EF] flex items-baseline justify-between gap-2">
-            <div>
-                <span data-plan-price-display class="text-2xl font-bold text-[#0068FF]">
-                    {{ $initialFormatted }}
-                </span>
-                @if($useDurationSwitcher)
-                    <span data-plan-duration-label class="text-xs text-[#16202E]/70 ml-1">
-                        {{ $initialPrice ? "/ {$defaultDuration} tháng" : '' }}
-                    </span>
-                @endif
-            </div>
-
-            @if($isVip)
-                <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-[6px] bg-[#16202E] text-white">
-                    VIP
-                </span>
-            @endif
+            <span data-plan-price-display class="text-2xl font-bold text-[#0068FF]">
+                {{ $formattedPrice }}
+            </span>
         </div>
 
         @if(!empty($plan->description))
@@ -115,16 +94,15 @@
             @csrf
             <input type="hidden" name="service_id" value="{{ $service->id }}">
             <input type="hidden" name="service_plan_id" value="{{ $plan->id }}">
-            <input type="hidden" name="duration" value="{{ $defaultDuration }}">
 
             <button
                 type="submit"
-                class="w-full h-10 px-4 rounded-[8px] font-semibold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2 {{ ($initialPrice && !$isOutOfStock) ? 'bg-[#0068FF] text-white hover:bg-[#0055D4]' : 'bg-[#F5F7FA] text-[#16202E] border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
+                class="w-full h-10 px-4 rounded-[8px] font-semibold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2 {{ ($primaryPrice && !$isOutOfStock) ? 'bg-[#0068FF] text-white hover:bg-[#0055D4]' : 'bg-[#F5F7FA] text-[#16202E] border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
             >
                 <span data-plan-btn-text>
                     @if($isOutOfStock)
                         Đặt trước qua Zalo
-                    @elseif($initialPrice)
+                    @elseif($primaryPrice)
                         Mua qua Zalo
                     @else
                         Hỏi giá qua Zalo

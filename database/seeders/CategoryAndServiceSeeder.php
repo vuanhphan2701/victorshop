@@ -621,7 +621,7 @@ class CategoryAndServiceSeeder extends Seeder
     }
 
     /**
-     * Concise default 3 plans for services whose prices are not entered yet.
+     * Single clean default plan for services whose specific sub-packages are not entered yet.
      *
      * @return list<array<string, mixed>>
      */
@@ -629,41 +629,13 @@ class CategoryAndServiceSeeder extends Seeder
     {
         return [
             [
-                'tier' => ServicePlan::TIER_BASIC,
-                'name' => 'Gói Basic',
-                'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'BHF',
-                'features' => [
-                    "Đầy đủ tính năng cơ bản của {$serviceName}",
-                    'Nhận tài khoản nhanh qua Zalo trong ngày',
-                ],
-                'price_1m' => null,
-                'price_3m' => null,
-                'price_12m' => null,
-                'stock' => null,
-            ],
-            [
                 'tier' => ServicePlan::TIER_PRO,
-                'name' => 'Gói Pro',
-                'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'BH 1 đổi 1',
+                'name' => $serviceName,
+                'duration_label' => null,
+                'warranty_label' => 'Bảo hành Full',
                 'features' => [
-                    "Mở khóa toàn bộ tính năng Pro của {$serviceName}",
-                    'Tài khoản riêng tư, hoạt động ổn định',
-                ],
-                'price_1m' => null,
-                'price_3m' => null,
-                'price_12m' => null,
-                'stock' => null,
-            ],
-            [
-                'tier' => ServicePlan::TIER_VIP,
-                'name' => 'Gói VIP',
-                'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'BH VIP',
-                'features' => [
-                    "Hạn mức cao nhất hoặc nâng cấp chính chủ {$serviceName}",
-                    'Ưu tiên hỗ trợ kỹ thuật 1-1 trực tiếp',
+                    "Tài khoản & gói dịch vụ {$serviceName} chính hãng",
+                    'Nhận tài khoản nhanh qua Zalo, hỗ trợ bảo hành suốt thời gian sử dụng',
                 ],
                 'price_1m' => null,
                 'price_3m' => null,

@@ -4,10 +4,6 @@
     $siteName = $settings['site_name'] ?? 'VictorShop';
     $zaloPhone = $settings['zalo_phone'] ?? '0901809114';
     $metaDesc = $service->short_description ?: "Mua gói dịch vụ và tài khoản {$service->name} tại {$siteName}. Bảo hành trọn thời hạn, nhận tài khoản nhanh qua Zalo {$zaloPhone}.";
-
-    // Enable the 1 / 3 / 12 month switcher only when plans don't have fixed individual duration packages
-    // or when a plan actually has distinct 1m, 3m, 12m prices
-    $useDurationSwitcher = $plans->count() <= 3 && $plans->every(fn ($p) => ($p->price_1m !== null && $p->price_3m !== null) || ($p->price_1m === null && $p->price_3m === null && $p->price_12m === null));
 @endphp
 
 @section('title', $service->name . ' — Bảng giá các gói dịch vụ | ' . $siteName)
@@ -86,63 +82,37 @@
             </div>
         </div>
 
-        <!-- Section Header & Optional Duration Switcher -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <div>
-                <h2 class="text-xl font-bold text-[#16202E]">
-                    Danh sách các gói {{ $service->name }} ({{ $plans->count() }} gói)
-                </h2>
-                <p class="text-sm text-[#16202E]/70">
-                    @if($useDurationSwitcher)
-                        Chọn thời hạn 1 tháng, 3 tháng hoặc 12 tháng rồi bấm "Mua qua Zalo".
-                    @else
-                        Chọn đúng gói và thời hạn bạn cần rồi bấm "Mua qua Zalo" để nhận tài khoản.
-                    @endif
-                </p>
-            </div>
-
-            @if($useDurationSwitcher)
-                <div class="inline-flex items-center bg-[#F5F7FA] p-1 rounded-[10px] border border-[#E3E8EF] self-start">
-                    <button
-                        type="button"
-                        data-duration-select="1"
-                        aria-pressed="true"
-                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-[#0068FF] text-white border-[#0068FF]"
-                    >
-                        1 tháng
-                    </button>
-                    <button
-                        type="button"
-                        data-duration-select="3"
-                        aria-pressed="false"
-                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
-                    >
-                        3 tháng
-                    </button>
-                    <button
-                        type="button"
-                        data-duration-select="12"
-                        aria-pressed="false"
-                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
-                    >
-                        12 tháng
-                    </button>
-                </div>
-            @endif
+        <!-- Section Header -->
+        <div class="mb-6">
+            <h2 class="text-xl font-bold text-[#16202E]">
+                Danh sách các gói {{ $service->name }} ({{ $plans->count() }} gói)
+            </h2>
+            <p class="text-sm text-[#16202E]/70 mt-0.5">
+                Chọn đúng loại gói bạn cần rồi bấm "Mua qua Zalo" để nhận tài khoản.
+            </p>
         </div>
 
         <!-- Plans Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-            @foreach($plans as $plan)
-                <x-plan-card
-                    :plan="$plan"
-                    :service="$service"
-                    :defaultDuration="1"
-                    :zaloPhone="$zaloPhone"
-                    :useDurationSwitcher="$useDurationSwitcher"
-                />
-            @endforeach
-        </div>
+        @if($plans->isEmpty())
+            <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[12px] p-8 text-center mb-10">
+                <p class="text-base font-semibold text-[#16202E]">
+                    Hiện dịch vụ {{ $service->name }} đang cập nhật bảng gói chi tiết.
+                </p>
+                <p class="text-sm text-[#16202E]/70 mt-1">
+                    Vui lòng bấm nút "Tư vấn gói {{ $service->name }} qua Zalo" ở trên để nhân viên báo giá trực tiếp các loại gói đang sẵn hàng.
+                </p>
+            </div>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+                @foreach($plans as $plan)
+                    <x-plan-card
+                        :plan="$plan"
+                        :service="$service"
+                        :zaloPhone="$zaloPhone"
+                    />
+                @endforeach
+            </div>
+        @endif
 
         <!-- Detailed Description & Warranty Notice -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

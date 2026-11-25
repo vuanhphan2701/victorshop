@@ -234,18 +234,12 @@
                         @endphp
                         <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 space-y-3" data-plan-editor-card>
                             <input type="hidden" name="plans[{{ $idx }}][id]" value="{{ $plan->id }}">
+                            <input type="hidden" name="plans[{{ $idx }}][tier]" value="{{ $plan->tier ?: 'pro' }}">
 
                             <div class="flex items-center justify-between gap-2">
-                                <select
-                                    name="plans[{{ $idx }}][tier]"
-                                    class="h-8 px-2 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]"
-                                >
-                                    @foreach(\App\Models\ServicePlan::TIERS as $tierKey => $tierLabel)
-                                        <option value="{{ $tierKey }}" {{ $plan->tier === $tierKey ? 'selected' : '' }}>
-                                            {{ $tierLabel }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <span class="text-xs font-bold text-[#0068FF]">
+                                    Loại gói #{{ $idx + 1 }}
+                                </span>
 
                                 <div class="flex items-center gap-3">
                                     <label class="inline-flex items-center gap-1 text-xs font-medium text-[#16202E] cursor-pointer">
@@ -257,23 +251,22 @@
                                         >
                                         <span>Hiện</span>
                                     </label>
-                                    @if($plans->count() > 1)
-                                        <label class="inline-flex items-center gap-1 text-xs font-medium text-red-600 cursor-pointer">
-                                            <input type="checkbox" name="plans[{{ $idx }}][delete]" value="1">
-                                            <span>Xóa</span>
-                                        </label>
-                                    @endif
+                                    <label class="inline-flex items-center gap-1 text-xs font-medium text-red-600 cursor-pointer">
+                                        <input type="checkbox" name="plans[{{ $idx }}][delete]" value="1">
+                                        <span>Xóa</span>
+                                    </label>
                                 </div>
                             </div>
 
                             <!-- Plan Name -->
                             <div>
-                                <label class="block text-xs font-medium text-[#16202E] mb-1">Tên gói dịch vụ *</label>
+                                <label class="block text-xs font-medium text-[#16202E] mb-1">Tên loại gói dịch vụ *</label>
                                 <input
                                     type="text"
                                     name="plans[{{ $idx }}][name]"
                                     value="{{ $plan->name }}"
                                     required
+                                    placeholder="VD: Adobe All Apps 7 ngày, ChatGPT Plus 1 tháng..."
                                     class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold"
                                 >
                             </div>
@@ -311,8 +304,21 @@
                                 @endif
                             </div>
 
-                            <!-- Stock & Duration & Warranty -->
-                            <div class="grid grid-cols-3 gap-2">
+                            <!-- Price & Stock & Duration & Warranty -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá bán (VNĐ)</label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        step="1000"
+                                        name="plans[{{ $idx }}][price_1m]"
+                                        value="{{ $plan->primary_price }}"
+                                        placeholder="Để trống = Liên hệ"
+                                        class="w-full h-9 px-2.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
+                                    >
+                                </div>
+
                                 <div>
                                     <label class="block text-xs font-medium text-[#16202E] mb-1">Số lượng (Kho)</label>
                                     <input
@@ -325,85 +331,48 @@
                                         class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold"
                                     >
                                 </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Thời hạn</label>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn thời hạn (tùy chọn)</label>
                                     <input
                                         type="text"
                                         name="plans[{{ $idx }}][duration_label]"
                                         value="{{ $plan->duration_label }}"
-                                        placeholder="VD: 1 tháng"
+                                        placeholder="VD: 7 ngày, 1 tháng, 1 năm..."
                                         class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                     >
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Bảo hành</label>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn bảo hành (tùy chọn)</label>
                                     <input
                                         type="text"
                                         name="plans[{{ $idx }}][warranty_label]"
                                         value="{{ $plan->warranty_label }}"
-                                        placeholder="VD: BHF"
+                                        placeholder="VD: BHF, BH 3 ngày..."
                                         class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
-                                    >
-                                </div>
-                            </div>
-
-                            <!-- Prices -->
-                            <div class="grid grid-cols-3 gap-2">
-                                <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá bán (VNĐ)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1000"
-                                        name="plans[{{ $idx }}][price_1m]"
-                                        value="{{ $plan->price_1m }}"
-                                        placeholder="Liên hệ"
-                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
-                                    >
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 3T (nếu có)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1000"
-                                        name="plans[{{ $idx }}][price_3m]"
-                                        value="{{ $plan->price_3m }}"
-                                        placeholder="Liên hệ"
-                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
-                                    >
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 12T (nếu có)</label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="1000"
-                                        name="plans[{{ $idx }}][price_12m]"
-                                        value="{{ $plan->price_12m }}"
-                                        placeholder="Liên hệ"
-                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                     >
                                 </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-[#16202E] mb-1">Mô tả ngắn</label>
+                                <label class="block text-xs font-medium text-[#16202E] mb-1">Ghi chú / Mô tả riêng của loại gói này</label>
                                 <input
                                     type="text"
                                     name="plans[{{ $idx }}][description]"
                                     value="{{ $plan->description }}"
+                                    placeholder="Ghi chú thêm cho gói này (nếu có)..."
                                     class="w-full h-9 px-3 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                 >
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-[#16202E] mb-1">Quyền lợi gói (mỗi dòng 1 ý)</label>
+                                <label class="block text-xs font-medium text-[#16202E] mb-1">Chi tiết / Quyền lợi riêng (mỗi dòng 1 ý)</label>
                                 <textarea
                                     name="plans[{{ $idx }}][features_text]"
                                     rows="2"
+                                    placeholder="Mỗi dòng 1 quyền lợi hoặc lưu ý riêng của gói..."
                                     class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                 >{{ $featuresLines }}</textarea>
                             </div>
@@ -454,9 +423,6 @@
                         <div id="plan-buyers-{{ $plan->id }}" class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 sm:p-5">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="px-2 py-0.5 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]">
-                                        {{ strtoupper($plan->tier) }}
-                                    </span>
                                     <h3 class="text-base font-bold text-[#16202E]">
                                         {{ $plan->name }}
                                     </h3>

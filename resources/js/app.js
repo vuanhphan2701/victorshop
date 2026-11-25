@@ -228,12 +228,9 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'bg-[#F5F7FA] border border-[#0068FF] rounded-[10px] p-4 space-y-3';
             card.setAttribute('data-plan-editor-card', '1');
             card.innerHTML = `
+                <input type="hidden" name="plans[${nextIndex}][tier]" value="pro">
                 <div class="flex items-center justify-between gap-2">
-                    <select name="plans[${nextIndex}][tier]" class="h-8 px-2 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]">
-                        <option value="basic">Basic (Tiết kiệm)</option>
-                        <option value="pro" selected>Pro (Phổ biến)</option>
-                        <option value="vip">VIP (Cao cấp)</option>
-                    </select>
+                    <span class="text-xs font-bold text-[#0068FF]">Loại gói mới</span>
                     <div class="flex items-center gap-3">
                         <label class="inline-flex items-center gap-1 text-xs font-medium text-[#16202E] cursor-pointer">
                             <input type="checkbox" name="plans[${nextIndex}][is_active]" value="1" checked>
@@ -246,8 +243,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#16202E] mb-1">Tên gói dịch vụ mới *</label>
-                    <input type="text" name="plans[${nextIndex}][name]" required placeholder="VD: Gói Pro 1 tháng BHF" class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold">
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Tên loại gói dịch vụ mới *</label>
+                    <input type="text" name="plans[${nextIndex}][name]" required placeholder="VD: Gói 1 tháng BHF, Gói 1 năm..." class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold">
                 </div>
 
                 <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-2.5">
@@ -255,44 +252,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     <input type="file" name="plans[${nextIndex}][image]" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]">
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá bán (VNĐ)</label>
+                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_1m]" placeholder="Để trống = Liên hệ" class="w-full h-9 px-2.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]">
+                    </div>
                     <div>
                         <label class="block text-xs font-medium text-[#16202E] mb-1">Số lượng (Kho)</label>
                         <input type="number" min="0" step="1" name="plans[${nextIndex}][stock]" placeholder="∞ (Trống)" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold">
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-[#16202E] mb-1">Thời hạn</label>
-                        <input type="text" name="plans[${nextIndex}][duration_label]" placeholder="VD: 1 tháng" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-[#16202E] mb-1">Bảo hành</label>
-                        <input type="text" name="plans[${nextIndex}][warranty_label]" placeholder="VD: BHF" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
-                    </div>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá bán (VNĐ)</label>
-                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_1m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]">
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn thời hạn (tùy chọn)</label>
+                        <input type="text" name="plans[${nextIndex}][duration_label]" placeholder="VD: 7 ngày, 1 tháng..." class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 3T (nếu có)</label>
-                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_3m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 12T (nếu có)</label>
-                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_12m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn bảo hành (tùy chọn)</label>
+                        <input type="text" name="plans[${nextIndex}][warranty_label]" placeholder="VD: BHF, BH 3 ngày..." class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#16202E] mb-1">Mô tả ngắn</label>
-                    <input type="text" name="plans[${nextIndex}][description]" class="w-full h-9 px-3 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Ghi chú / Mô tả riêng của loại gói này</label>
+                    <input type="text" name="plans[${nextIndex}][description]" placeholder="Ghi chú thêm cho gói này..." class="w-full h-9 px-3 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#16202E] mb-1">Quyền lợi gói (mỗi dòng 1 ý)</label>
-                    <textarea name="plans[${nextIndex}][features_text]" rows="3" class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"></textarea>
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Chi tiết / Quyền lợi riêng (mỗi dòng 1 ý)</label>
+                    <textarea name="plans[${nextIndex}][features_text]" rows="3" placeholder="Mỗi dòng 1 quyền lợi hoặc lưu ý riêng..." class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"></textarea>
                 </div>
             `;
 

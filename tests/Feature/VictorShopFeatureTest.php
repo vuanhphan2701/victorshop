@@ -278,11 +278,11 @@ class VictorShopFeatureTest extends TestCase
         $this->assertNotNull($service->logo_path);
         Storage::disk('public')->assertExists($service->logo_path);
 
-        // Verify 3 default plans were auto-created
+        // Verify 1 default plan was auto-created (not forced into 3 Basic/Pro/VIP packages)
         $existingPlans = $service->plans()->ordered()->get();
-        $this->assertCount(3, $existingPlans);
+        $this->assertCount(1, $existingPlans);
 
-        // 2. Quick update plans: upload custom PNG image for plan 0, set stock=79, add a 4th dynamic plan with stock=null (∞)
+        // 2. Quick update plans: upload custom PNG image for plan 0, set stock=79, add dynamic plans
         $planUpdateResponse = $this->actingAs($admin)->put(route('admin.services.plans.update', $service), [
             'plans' => [
                 0 => [
@@ -301,7 +301,6 @@ class VictorShopFeatureTest extends TestCase
                     'image' => UploadedFile::fake()->image('canva-plan-basic.png', 100, 100),
                 ],
                 1 => [
-                    'id' => $existingPlans[1]->id,
                     'tier' => 'pro',
                     'name' => 'Slot Canva Pro 1 năm BHF',
                     'duration_label' => '1 năm',
@@ -315,7 +314,6 @@ class VictorShopFeatureTest extends TestCase
                     'is_active' => '1',
                 ],
                 2 => [
-                    'id' => $existingPlans[2]->id,
                     'tier' => 'vip',
                     'name' => 'Admin 50 Slot Canva Pro NonProfit 1 năm BHF',
                     'duration_label' => '1 năm',

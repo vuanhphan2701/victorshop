@@ -257,31 +257,23 @@ class ServiceController extends Controller
             return;
         }
 
-        $defaults = [
-            ServicePlan::TIER_BASIC => ['name' => 'Gói Basic', 'sort_order' => 1],
-            ServicePlan::TIER_PRO => ['name' => 'Gói Pro', 'sort_order' => 2],
-            ServicePlan::TIER_VIP => ['name' => 'Gói VIP', 'sort_order' => 3],
-        ];
-
-        foreach ($defaults as $tier => $meta) {
-            ServicePlan::query()->create([
-                'service_id' => $service->id,
-                'tier' => $tier,
-                'name' => $meta['name'],
-                'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'Bảo hành Full',
-                'description' => "Gói {$meta['name']} cho {$service->name}",
-                'features' => [
-                    "Sử dụng {$service->name} ổn định",
-                    'Bảo hành trọn thời hạn đăng ký',
-                ],
-                'price_1m' => null,
-                'price_3m' => null,
-                'price_12m' => null,
-                'stock' => null,
-                'is_active' => true,
-                'sort_order' => $meta['sort_order'],
-            ]);
-        }
+        ServicePlan::query()->create([
+            'service_id' => $service->id,
+            'tier' => ServicePlan::TIER_PRO,
+            'name' => $service->name,
+            'duration_label' => null,
+            'warranty_label' => 'Bảo hành Full',
+            'description' => null,
+            'features' => [
+                "Tài khoản / Gói dịch vụ {$service->name} bản quyền",
+                'Nhận tài khoản nhanh & hỗ trợ bảo hành trực tiếp qua Zalo',
+            ],
+            'price_1m' => null,
+            'price_3m' => null,
+            'price_12m' => null,
+            'stock' => null,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
     }
 }
