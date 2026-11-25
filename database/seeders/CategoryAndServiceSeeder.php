@@ -155,7 +155,7 @@ class CategoryAndServiceSeeder extends Seeder
         foreach ($catalog as $catIndex => $categoryData) {
             $categorySlug = Str::slug($categoryData['name']);
 
-            $category = Category::query()->updateOrCreate(
+            $category = Category::query()->firstOrCreate(
                 ['slug' => $categorySlug],
                 [
                     'name' => $categoryData['name'],
@@ -175,23 +175,24 @@ class CategoryAndServiceSeeder extends Seeder
                     ? $pngRelativePath
                     : null;
 
-                $service = Service::withTrashed()->updateOrCreate(
-                    ['slug' => $serviceSlug],
-                    [
-                        'category_id' => $category->id,
-                        'name' => $serviceName,
-                        'logo_path' => $logoRelativePath,
-                        'short_description' => "Tài khoản & gói dịch vụ {$serviceName} chính hãng, nhận nhanh qua Zalo.",
-                        'description' => "Cung cấp các gói {$serviceName} đa dạng thời hạn cho cá nhân và đội nhóm.\n- Kích hoạt hoặc bàn giao nhanh trong ngày.\n- Bảo hành đúng theo chính sách ghi trên từng gói.\n- Hỗ trợ trực tiếp qua Zalo 0901809114.",
-                        'badge' => isset($customPlansBySlug[$serviceSlug]) ? 'Sẵn hàng' : ($isFeatured ? 'Phổ biến' : null),
-                        'sort_order' => $srvIndex + 1,
-                        'is_active' => true,
-                        'is_featured' => $isFeatured,
-                        'deleted_at' => null,
-                    ]
-                );
+                // Look up including soft-deleted services: if the service already exists (or was deleted in Admin), NEVER overwrite it
+                $existingService = Service::withTrashed()->where('slug', $serviceSlug)->first();
+                if ($existingService) {
+                    continue;
+                }
 
-                $service->plans()->delete();
+                $service = Service::query()->create([
+                    'category_id' => $category->id,
+                    'name' => $serviceName,
+                    'slug' => $serviceSlug,
+                    'logo_path' => $logoRelativePath,
+                    'short_description' => "Tài khoản & gói dịch vụ {$serviceName} chính hãng, nhận nhanh qua Zalo.",
+                    'description' => "Cung cấp các gói {$serviceName} đa dạng thời hạn cho cá nhân và đội nhóm.\n- Kích hoạt hoặc bàn giao nhanh trong ngày.\n- Bảo hành đúng theo chính sách ghi trên từng gói.\n- Hỗ trợ trực tiếp qua Zalo 0901809114.",
+                    'badge' => isset($customPlansBySlug[$serviceSlug]) ? 'Sẵn hàng' : ($isFeatured ? 'Phổ biến' : null),
+                    'sort_order' => $srvIndex + 1,
+                    'is_active' => true,
+                    'is_featured' => $isFeatured,
+                ]);
 
                 $plans = $customPlansBySlug[$serviceSlug] ?? $this->getDefaultPlansForService($serviceName);
 

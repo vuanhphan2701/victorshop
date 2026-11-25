@@ -25,7 +25,7 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        User::query()->updateOrCreate(
+        User::query()->firstOrCreate(
             ['email' => $email],
             [
                 'name' => $name,

@@ -25,7 +25,7 @@ class SettingSeeder extends Seeder
         ];
 
         foreach ($defaults as $key => $value) {
-            Setting::query()->updateOrCreate(
+            Setting::query()->firstOrCreate(
                 ['key' => $key],
                 ['value' => $value]
             );

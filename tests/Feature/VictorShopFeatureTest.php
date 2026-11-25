@@ -668,4 +668,41 @@ class VictorShopFeatureTest extends TestCase
         $this->get('/chinh-sach-bao-hanh')->assertRedirect('/warranty-policy');
         $this->get('/?nhom=ai')->assertRedirect(route('home', ['category' => 'ai']));
     }
+
+    public function test_running_database_seeder_again_never_overwrites_admin_modified_services_plans_or_settings(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        // 1. Admin modifies ChatGPT plans, changes Setting zalo_phone, and deletes Cursor
+        $chatgpt = Service::query()->where('slug', 'chatgpt')->firstOrFail();
+        $chatgpt->update(['name' => 'ChatGPT Custom Admin Name']);
+        $chatgpt->plans()->delete();
+        ServicePlan::query()->create([
+            'service_id' => $chatgpt->id,
+            'tier' => ServicePlan::TIER_PRO,
+            'name' => 'ChatGPT Plus Custom 219k',
+            'price_1m' => 219000,
+            'stock' => 15,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $cursor = Service::query()->where('slug', 'cursor')->firstOrFail();
+        $cursor->delete();
+
+        Setting::setValue('zalo_phone', '0988888888');
+
+        // 2. Re-run DatabaseSeeder (simulating accidental php artisan db:seed)
+        $this->seed(DatabaseSeeder::class);
+
+        // 3. Verify none of the Admin's changes were overwritten or resurrected
+        $chatgptFresh = Service::query()->where('slug', 'chatgpt')->firstOrFail();
+        $this->assertSame('ChatGPT Custom Admin Name', $chatgptFresh->name);
+        $this->assertSame(1, $chatgptFresh->plans()->count());
+        $this->assertSame('ChatGPT Plus Custom 219k', $chatgptFresh->plans()->first()->name);
+        $this->assertSame(219000, $chatgptFresh->plans()->first()->price_1m);
+
+        $this->assertSoftDeleted('services', ['id' => $cursor->id]);
+        $this->assertSame('0988888888', Setting::getValue('zalo_phone'));
+    }
 }

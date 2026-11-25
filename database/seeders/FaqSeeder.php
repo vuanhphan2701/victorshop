@@ -51,8 +51,12 @@ class FaqSeeder extends Seeder
             ],
         ];
 
+        if (Faq::query()->exists()) {
+            return;
+        }
+
         foreach ($faqs as $faq) {
-            Faq::query()->updateOrCreate(
+            Faq::query()->firstOrCreate(
                 ['question' => $faq['question']],
                 $faq
             );
