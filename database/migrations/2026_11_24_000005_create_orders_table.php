@@ -22,12 +22,14 @@ return new class extends Migration
             $table->unsignedBigInteger('price')->default(0);
             $table->enum('status', ['new', 'contacted', 'paid', 'delivered', 'cancelled'])->default('new')->index();
             $table->text('note')->nullable();
+            $table->timestamp('purchased_at')->nullable()->index();
             $table->timestamp('paid_at')->nullable();
             $table->timestamp('delivered_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 
             $table->index(['status', 'created_at']);
+            $table->index(['service_plan_id', 'purchased_at']);
         });
     }
 

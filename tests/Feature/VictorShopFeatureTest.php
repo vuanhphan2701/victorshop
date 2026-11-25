@@ -437,4 +437,78 @@ class VictorShopFeatureTest extends TestCase
         $this->assertStringContainsString("'+84901809114", $csvContent);
         $this->assertStringContainsString("'@SUM(1+1)", $csvContent);
     }
+
+    public function test_admin_can_manually_note_buyer_order_code_and_purchased_time_per_plan(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $category = Category::query()->create([
+            'name' => 'Thiết kế & chỉnh sửa',
+            'slug' => 'thiet-ke-chinh-sua',
+            'is_active' => true,
+        ]);
+
+        $service = Service::query()->create([
+            'category_id' => $category->id,
+            'name' => 'Adobe',
+            'slug' => 'adobe',
+            'is_active' => true,
+        ]);
+
+        $plan = ServicePlan::query()->create([
+            'service_id' => $service->id,
+            'tier' => ServicePlan::TIER_BASIC,
+            'name' => 'Adobe All Apps 7 ngày',
+            'duration_label' => '7 ngày',
+            'warranty_label' => 'BHF',
+            'price_1m' => 95000,
+            'stock' => 10,
+            'is_active' => true,
+        ]);
+
+        // 1. Log manual buyer with custom order code, purchased_at, note and auto stock decrement
+        $response = $this->actingAs($admin)->post(route('admin.services.plans.orders.store', [$service, $plan]), [
+            'code' => 'VS-ADOBE-001',
+            'customer_name' => 'Anh Minh Zalo',
+            'customer_zalo' => '0988776655',
+            'purchased_at' => '2026-11-25T16:30',
+            'price' => '95000',
+            'note' => 'Đã nâng cấp mail minh@gmail.com',
+            'decrement_stock' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.services.edit', $service).'#plan-buyers-'.$plan->id);
+
+        $this->assertDatabaseHas('orders', [
+            'code' => 'VS-ADOBE-001',
+            'customer_name' => 'Anh Minh Zalo',
+            'customer_zalo' => '0988776655',
+            'service_id' => $service->id,
+            'service_plan_id' => $plan->id,
+            'price' => 95000,
+            'note' => 'Đã nâng cấp mail minh@gmail.com',
+        ]);
+
+        // Verify plan stock decreased from 10 to 9
+        $this->assertSame(9, $plan->fresh()->stock);
+
+        // 2. Log manual buyer without order code (system auto-generates VS{YY}0001)
+        $this->actingAs($admin)->post(route('admin.services.plans.orders.store', [$service, $plan]), [
+            'code' => '',
+            'customer_name' => 'Chị Lan',
+            'purchased_at' => '2026-11-25T17:00',
+            'decrement_stock' => '1',
+        ]);
+
+        $this->assertSame(2, $plan->orders()->count());
+        $this->assertSame(8, $plan->fresh()->stock);
+
+        // 3. Verify edit page renders the buyer history table inside the plan
+        $this->actingAs($admin)
+            ->get(route('admin.services.edit', $service))
+            ->assertStatus(200)
+            ->assertSee('VS-ADOBE-001')
+            ->assertSee('Anh Minh Zalo')
+            ->assertSee('Đã nâng cấp mail minh@gmail.com')
+            ->assertSee('Chị Lan');
+    }
 }

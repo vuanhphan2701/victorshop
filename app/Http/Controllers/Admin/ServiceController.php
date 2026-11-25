@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\PlanOrderStoreRequest;
 use App\Http\Requests\Admin\ServicePlanBulkUpdateRequest;
 use App\Http\Requests\Admin\ServiceRequest;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Service;
 use App\Models\ServicePlan;
 use App\Services\CatalogCacheService;
@@ -74,7 +76,9 @@ class ServiceController extends Controller
     public function edit(Service $service): View
     {
         $this->ensureDefaultPlansExist($service);
-        $service->load('plans');
+        $service->load([
+            'plans.orders' => fn ($q) => $q->ordered(),
+        ]);
 
         $categories = Category::query()->ordered()->get();
 
@@ -197,6 +201,44 @@ class ServiceController extends Controller
         return redirect()
             ->route('admin.services.edit', $service)
             ->with('status', 'Đã cập nhật bảng giá, ảnh và số lượng các gói dịch vụ.');
+    }
+
+    /**
+     * Quick manual logging of a buyer + order code + purchased timestamp directly inside a plan card.
+     */
+    public function storePlanOrder(PlanOrderStoreRequest $request, Service $service, ServicePlan $plan): RedirectResponse
+    {
+        if ($plan->service_id !== $service->id) {
+            abort(404);
+        }
+
+        $validated = $request->validated();
+        $purchasedAt = ! empty($validated['purchased_at']) ? $validated['purchased_at'] : now();
+        $price = $validated['price'] !== null ? (int) $validated['price'] : (int) ($plan->primary_price ?? 0);
+
+        $order = Order::query()->create([
+            'code' => $validated['code'] ?? null,
+            'customer_name' => $validated['customer_name'],
+            'customer_zalo' => ! empty($validated['customer_zalo']) ? $validated['customer_zalo'] : 'Ghi chú trực tiếp',
+            'service_id' => $service->id,
+            'service_plan_id' => $plan->id,
+            'duration_months' => 1,
+            'price' => $price,
+            'status' => Order::STATUS_DELIVERED,
+            'note' => $validated['note'] ?? null,
+            'purchased_at' => $purchasedAt,
+            'paid_at' => $purchasedAt,
+            'delivered_at' => $purchasedAt,
+        ]);
+
+        if (! empty($validated['decrement_stock']) && $plan->stock !== null && $plan->stock > 0) {
+            $plan->decrement('stock');
+            CatalogCacheService::flushAll();
+        }
+
+        return redirect()
+            ->to(route('admin.services.edit', $service).'#plan-buyers-'.$plan->id)
+            ->with('status', "Đã ghi nhận mã đơn {$order->code} cho khách \"{$order->customer_name}\" vào gói \"{$plan->name}\".");
     }
 
     public function destroy(Service $service): RedirectResponse

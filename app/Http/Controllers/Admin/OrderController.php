@@ -7,6 +7,8 @@ use App\Http\Requests\Admin\OrderRequest;
 use App\Http\Requests\Admin\OrderStatusRequest;
 use App\Models\Order;
 use App\Models\Service;
+use App\Models\ServicePlan;
+use App\Services\CatalogCacheService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,11 +23,16 @@ class OrderController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $services = Service::query()->ordered()->get(['id', 'name']);
+
         return view('admin.orders.index', [
             'orders' => $orders,
+            'services' => $services,
             'statuses' => Order::STATUSES,
             'filters' => [
                 'q' => trim((string) $request->query('q', '')),
+                'service_id' => $request->integer('service_id'),
+                'service_plan_id' => $request->integer('service_plan_id'),
                 'status' => (string) $request->query('status', ''),
                 'date_from' => (string) $request->query('date_from', ''),
                 'date_to' => (string) $request->query('date_to', ''),
@@ -33,15 +40,29 @@ class OrderController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $services = Service::query()->with('plans')->ordered()->get();
+        $preselectedServiceId = $request->integer('service_id') ?: null;
+        $preselectedPlanId = $request->integer('service_plan_id') ?: null;
+        $preselectedPrice = 0;
+
+        if ($preselectedPlanId) {
+            $plan = ServicePlan::query()->find($preselectedPlanId);
+            if ($plan) {
+                $preselectedServiceId = $plan->service_id;
+                $preselectedPrice = (int) ($plan->primary_price ?? 0);
+            }
+        }
 
         return view('admin.orders.form', [
             'order' => new Order([
+                'service_id' => $preselectedServiceId,
+                'service_plan_id' => $preselectedPlanId,
                 'duration_months' => 1,
-                'status' => Order::STATUS_NEW,
-                'price' => 0,
+                'status' => Order::STATUS_DELIVERED,
+                'price' => $preselectedPrice,
+                'purchased_at' => now(),
             ]),
             'services' => $services,
             'statuses' => Order::STATUSES,
@@ -50,14 +71,25 @@ class OrderController extends Controller
 
     public function store(OrderRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $request->safe()->except(['decrement_stock']);
+        if (empty($data['purchased_at'])) {
+            $data['purchased_at'] = now();
+        }
         $data = $this->syncStatusTimestamps($data);
 
-        Order::query()->create($data);
+        $order = Order::query()->create($data);
+
+        if ($request->boolean('decrement_stock') && ! empty($order->service_plan_id)) {
+            $plan = ServicePlan::query()->find($order->service_plan_id);
+            if ($plan && $plan->stock !== null && $plan->stock > 0) {
+                $plan->decrement('stock');
+                CatalogCacheService::flushAll();
+            }
+        }
 
         return redirect()
             ->route('admin.orders.index')
-            ->with('status', 'Đã tạo đơn hàng mới.');
+            ->with('status', "Đã tạo đơn hàng {$order->code} cho khách \"{$order->customer_name}\".");
     }
 
     public function edit(Order $order): View
@@ -73,9 +105,12 @@ class OrderController extends Controller
 
     public function update(OrderRequest $request, Order $order): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $request->safe()->except(['decrement_stock']);
         if (empty($data['code'])) {
             $data['code'] = $order->code;
+        }
+        if (empty($data['purchased_at'])) {
+            $data['purchased_at'] = $order->purchased_at ?? $order->created_at ?? now();
         }
         $data = $this->syncStatusTimestamps($data, $order);
 
@@ -100,9 +135,7 @@ class OrderController extends Controller
     {
         $order->delete();
 
-        return redirect()
-            ->route('admin.orders.index')
-            ->with('status', "Đã xóa đơn hàng {$order->code}.");
+        return back()->with('status', "Đã xóa đơn hàng {$order->code}.");
     }
 
     /**
@@ -124,20 +157,22 @@ class OrderController extends Controller
 
             fputcsv($handle, [
                 'Mã đơn',
-                'Khách hàng',
-                'Số Zalo',
+                'Người đã mua',
+                'Số Zalo / Liên hệ',
                 'Dịch vụ',
-                'Gói',
+                'Gói đã mua',
                 'Thời hạn (tháng)',
                 'Giá tiền (VNĐ)',
                 'Trạng thái',
-                'Ghi chú',
-                'Ngày tạo',
+                'Ghi chú tài khoản / Bảo hành',
+                'Thời gian đã mua',
                 'Ngày thanh toán',
                 'Ngày bàn giao',
             ]);
 
             foreach ($orders as $order) {
+                $purchasedTime = ($order->purchased_at ?? $order->created_at)?->format('Y-m-d H:i:s');
+
                 fputcsv($handle, [
                     $this->sanitizeCsvCell($order->code),
                     $this->sanitizeCsvCell($order->customer_name),
@@ -148,7 +183,7 @@ class OrderController extends Controller
                     $order->price,
                     $this->sanitizeCsvCell($order->status_label),
                     $this->sanitizeCsvCell($order->note),
-                    $order->created_at?->format('Y-m-d H:i:s'),
+                    $purchasedTime,
                     $order->paid_at?->format('Y-m-d H:i:s'),
                     $order->delivered_at?->format('Y-m-d H:i:s'),
                 ]);
@@ -180,6 +215,8 @@ class OrderController extends Controller
     protected function buildFilteredQuery(Request $request): Builder
     {
         $search = trim((string) $request->query('q', ''));
+        $serviceId = $request->integer('service_id');
+        $servicePlanId = $request->integer('service_plan_id');
         $status = trim((string) $request->query('status', ''));
         $dateFrom = trim((string) $request->query('date_from', ''));
         $dateTo = trim((string) $request->query('date_to', ''));
@@ -190,17 +227,24 @@ class OrderController extends Controller
                 $query->where(function (Builder $q) use ($search): void {
                     $q->where('code', 'like', '%'.$search.'%')
                         ->orWhere('customer_zalo', 'like', '%'.$search.'%')
-                        ->orWhere('customer_name', 'like', '%'.$search.'%');
+                        ->orWhere('customer_name', 'like', '%'.$search.'%')
+                        ->orWhere('note', 'like', '%'.$search.'%');
                 });
+            })
+            ->when($serviceId > 0, function (Builder $query) use ($serviceId): void {
+                $query->where('service_id', $serviceId);
+            })
+            ->when($servicePlanId > 0, function (Builder $query) use ($servicePlanId): void {
+                $query->where('service_plan_id', $servicePlanId);
             })
             ->when($status !== '' && array_key_exists($status, Order::STATUSES), function (Builder $query) use ($status): void {
                 $query->where('status', $status);
             })
             ->when($dateFrom !== '', function (Builder $query) use ($dateFrom): void {
-                $query->whereDate('created_at', '>=', $dateFrom);
+                $query->whereDate('purchased_at', '>=', $dateFrom);
             })
             ->when($dateTo !== '', function (Builder $query) use ($dateTo): void {
-                $query->whereDate('created_at', '<=', $dateTo);
+                $query->whereDate('purchased_at', '<=', $dateTo);
             })
             ->ordered();
     }

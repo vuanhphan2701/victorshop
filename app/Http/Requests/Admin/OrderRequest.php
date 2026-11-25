@@ -22,6 +22,7 @@ class OrderRequest extends FormRequest
         $this->merge([
             'price' => $cleanedPrice === '' ? 0 : (int) $cleanedPrice,
             'code' => trim((string) $this->input('code', '')) ?: null,
+            'decrement_stock' => $this->boolean('decrement_stock'),
         ]);
     }
 
@@ -51,7 +52,9 @@ class OrderRequest extends FormRequest
             'duration_months' => ['required', 'integer', Rule::in([1, 3, 12])],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
+            'purchased_at' => ['nullable', 'date'],
             'note' => ['nullable', 'string', 'max:5000'],
+            'decrement_stock' => ['nullable', 'boolean'],
         ];
     }
 
@@ -61,14 +64,16 @@ class OrderRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_name.required' => 'Vui lòng nhập tên khách hàng.',
-            'customer_zalo.required' => 'Vui lòng nhập số Zalo của khách hàng.',
+            'code.unique' => 'Mã đơn hàng này đã tồn tại trên hệ thống.',
+            'customer_name.required' => 'Vui lòng nhập tên người mua.',
+            'customer_zalo.required' => 'Vui lòng nhập số Zalo / SĐT của người mua.',
             'service_id.required' => 'Vui lòng chọn dịch vụ.',
             'service_id.exists' => 'Dịch vụ không tồn tại.',
             'service_plan_id.exists' => 'Gói dịch vụ không thuộc dịch vụ đã chọn.',
             'duration_months.in' => 'Thời hạn đơn hàng phải là 1, 3 hoặc 12 tháng.',
             'price.required' => 'Vui lòng nhập giá trị đơn hàng.',
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',
+            'purchased_at.date' => 'Thời gian đã mua không đúng định dạng ngày giờ.',
         ];
     }
 }

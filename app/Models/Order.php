@@ -40,6 +40,7 @@ class Order extends Model
         'price',
         'status',
         'note',
+        'purchased_at',
         'paid_at',
         'delivered_at',
     ];
@@ -51,6 +52,7 @@ class Order extends Model
             'service_plan_id' => 'integer',
             'duration_months' => 'integer',
             'price' => 'integer',
+            'purchased_at' => 'datetime',
             'paid_at' => 'datetime',
             'delivered_at' => 'datetime',
         ];
@@ -61,6 +63,9 @@ class Order extends Model
         static::creating(function (Order $order) {
             if (empty($order->code)) {
                 $order->code = static::generateUniqueCode();
+            }
+            if (empty($order->purchased_at)) {
+                $order->purchased_at = now();
             }
         });
     }
@@ -98,7 +103,7 @@ class Order extends Model
 
     public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+        return $query->orderByRaw('COALESCE(purchased_at, created_at) DESC')->orderBy('id', 'desc');
     }
 
     public function getFormattedPriceAttribute(): string

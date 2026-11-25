@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+class PlanOrderStoreRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return Gate::allows('access-admin');
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $rawPrice = $this->input('price');
+        $cleanedPrice = $rawPrice !== null && $rawPrice !== ''
+            ? preg_replace('/[^0-9]/', '', (string) $rawPrice)
+            : '';
+
+        $this->merge([
+            'code' => trim((string) $this->input('code', '')) ?: null,
+            'price' => $cleanedPrice === '' ? null : (int) $cleanedPrice,
+            'decrement_stock' => $this->boolean('decrement_stock', true),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'code' => ['nullable', 'string', 'max:32', Rule::unique('orders', 'code')],
+            'customer_name' => ['required', 'string', 'max:255'],
+            'customer_zalo' => ['nullable', 'string', 'max:50'],
+            'purchased_at' => ['nullable', 'date'],
+            'price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'note' => ['nullable', 'string', 'max:5000'],
+            'decrement_stock' => ['required', 'boolean'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'code.unique' => 'Mã đơn hàng này đã tồn tại. Vui lòng nhập mã khác hoặc để trống để tự sinh.',
+            'customer_name.required' => 'Vui lòng nhập thông tin người đã mua.',
+            'purchased_at.date' => 'Thời gian đã mua không đúng định dạng.',
+        ];
+    }
+}

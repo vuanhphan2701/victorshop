@@ -2,9 +2,10 @@
 
 @php
     $isEdit = $order->exists;
+    $defaultPurchasedAt = ($order->purchased_at ?? $order->created_at ?? now())->format('Y-m-d\TH:i');
 @endphp
 
-@section('title', $isEdit ? 'Sửa đơn hàng ' . $order->code : 'Nhập đơn hàng mới')
+@section('title', $isEdit ? 'Sửa đơn hàng ' . $order->code : 'Nhập mã đơn & người mua mới')
 
 @section('content')
     <div class="max-w-3xl">
@@ -13,7 +14,7 @@
                 ← Quay lại danh sách đơn hàng
             </a>
             <h1 class="text-2xl font-bold text-[#16202E] mt-1">
-                {{ $isEdit ? 'Cập nhật đơn hàng: ' . $order->code : 'Nhập đơn hàng mới (sau khi chốt qua Zalo)' }}
+                {{ $isEdit ? 'Cập nhật mã đơn: ' . $order->code : 'Nhập thủ công Mã đơn & Người đã mua' }}
             </h1>
         </div>
 
@@ -29,25 +30,26 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label for="code" class="block text-sm font-medium text-[#16202E] mb-1">Mã đơn (để trống tự sinh)</label>
+                    <label for="code" class="block text-sm font-medium text-[#16202E] mb-1">Mã đơn (trống = tự sinh)</label>
                     <input
                         id="code"
                         type="text"
                         name="code"
                         value="{{ old('code', $order->code) }}"
                         placeholder="VD: VS260001"
-                        class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-mono"
+                        class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-mono font-bold text-[#0068FF]"
                     >
                 </div>
 
                 <div>
-                    <label for="customer_name" class="block text-sm font-medium text-[#16202E] mb-1">Tên khách hàng *</label>
+                    <label for="customer_name" class="block text-sm font-medium text-[#16202E] mb-1">Người đã mua *</label>
                     <input
                         id="customer_name"
                         type="text"
                         name="customer_name"
                         value="{{ old('customer_name', $order->customer_name) }}"
                         required
+                        placeholder="Tên khách / Nick Zalo"
                         class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
                 </div>
@@ -84,7 +86,7 @@
                 </div>
 
                 <div>
-                    <label for="service_plan_id" class="block text-sm font-medium text-[#16202E] mb-1">Gói dịch vụ</label>
+                    <label for="service_plan_id" class="block text-sm font-medium text-[#16202E] mb-1">Gói đã mua</label>
                     <select
                         id="service_plan_id"
                         name="service_plan_id"
@@ -98,7 +100,7 @@
                                     data-service-id="{{ $service->id }}"
                                     {{ (int) old('service_plan_id', $order->service_plan_id) === $plan->id ? 'selected' : '' }}
                                 >
-                                    {{ $service->name }} — {{ $plan->name }} ({{ strtoupper($plan->tier) }})
+                                    {{ $service->name }} — {{ $plan->name }} ({{ $plan->formatted_primary_price }})
                                 </option>
                             @endforeach
                         @endforeach
@@ -106,7 +108,19 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                <div>
+                    <label for="purchased_at" class="block text-sm font-medium text-[#16202E] mb-1">Thời gian đã mua *</label>
+                    <input
+                        id="purchased_at"
+                        type="datetime-local"
+                        name="purchased_at"
+                        value="{{ old('purchased_at', $defaultPurchasedAt) }}"
+                        required
+                        class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                    >
+                </div>
+
                 <div>
                     <label for="duration_months" class="block text-sm font-medium text-[#16202E] mb-1">Thời hạn *</label>
                     <select
@@ -115,7 +129,7 @@
                         required
                         class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
-                        @foreach([1 => '1 tháng', 3 => '3 tháng', 12 => '12 tháng'] as $m => $label)
+                        @foreach([1 => '1 tháng / Theo gói', 3 => '3 tháng', 12 => '12 tháng / 1 năm'] as $m => $label)
                             <option value="{{ $m }}" {{ (int) old('duration_months', $order->duration_months ?? 1) === $m ? 'selected' : '' }}>
                                 {{ $label }}
                             </option>
@@ -133,7 +147,7 @@
                         name="price"
                         value="{{ old('price', $order->price ?? 0) }}"
                         required
-                        class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                        class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
                     >
                 </div>
 
@@ -146,7 +160,7 @@
                         class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
                         @foreach($statuses as $stKey => $stLabel)
-                            <option value="{{ $stKey }}" {{ old('status', $order->status ?? 'new') === $stKey ? 'selected' : '' }}>
+                            <option value="{{ $stKey }}" {{ old('status', $order->status ?? 'delivered') === $stKey ? 'selected' : '' }}>
                                 {{ $stLabel }}
                             </option>
                         @endforeach
@@ -155,19 +169,28 @@
             </div>
 
             <div>
-                <label for="note" class="block text-sm font-medium text-[#16202E] mb-1">Ghi chú tài khoản bàn giao / Bảo hành</label>
+                <label for="note" class="block text-sm font-medium text-[#16202E] mb-1">Ghi chú thủ công (Tài khoản bàn giao / Email khách / Bảo hành)</label>
                 <textarea
                     id="note"
                     name="note"
                     rows="4"
-                    placeholder="Ghi chú email nâng cấp của khách, ngày hết hạn hoặc lưu ý bảo hành..."
+                    placeholder="Ghi chú email nâng cấp của khách, mật khẩu bàn giao, ngày hết hạn hoặc lưu ý bảo hành..."
                     class="w-full p-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                 >{{ old('note', $order->note) }}</textarea>
             </div>
 
+            @if(!$isEdit)
+                <div>
+                    <label class="inline-flex items-center gap-2 text-sm text-[#16202E] cursor-pointer">
+                        <input type="checkbox" name="decrement_stock" value="1" checked>
+                        <span>Tự động trừ 1 số lượng tồn kho của gói đã chọn (nếu gói có giới hạn số lượng)</span>
+                    </label>
+                </div>
+            @endif
+
             <div class="pt-4 border-t border-[#E3E8EF] flex items-center gap-3">
                 <button type="submit" class="h-10 px-5 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer">
-                    {{ $isEdit ? 'Lưu đơn hàng' : 'Tạo đơn hàng' }}
+                    {{ $isEdit ? 'Lưu đơn hàng' : 'Lưu mã đơn & người mua' }}
                 </button>
                 <a href="{{ route('admin.orders.index') }}" class="h-10 px-4 inline-flex items-center text-sm font-medium text-[#16202E] bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px]">
                     Hủy

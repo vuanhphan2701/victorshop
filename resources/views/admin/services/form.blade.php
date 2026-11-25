@@ -18,9 +18,14 @@
         </div>
 
         @if($isEdit)
-            <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#0068FF] bg-white border border-[#0068FF] rounded-[8px]">
-                Xem trang hiển thị thực tế ↗
-            </a>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="#so-ghi-nguoi-mua" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px]">
+                    Xuống sổ ghi người mua & mã đơn ↓
+                </a>
+                <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#0068FF] bg-white border border-[#0068FF] rounded-[8px]">
+                    Xem trang hiển thị thực tế ↗
+                </a>
+            </div>
         @endif
     </div>
 
@@ -398,9 +403,18 @@
                                 <label class="block text-xs font-medium text-[#16202E] mb-1">Quyền lợi gói (mỗi dòng 1 ý)</label>
                                 <textarea
                                     name="plans[{{ $idx }}][features_text]"
-                                    rows="3"
+                                    rows="2"
                                     class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                 >{{ $featuresLines }}</textarea>
+                            </div>
+
+                            <div class="pt-2 border-t border-[#E3E8EF] flex items-center justify-between text-xs">
+                                <span class="text-[#16202E]/70">
+                                    Đã ghi: <strong>{{ $plan->orders->count() }}</strong> người mua
+                                </span>
+                                <a href="#plan-buyers-{{ $plan->id }}" class="font-semibold text-[#0068FF] hover:underline">
+                                    + Ghi người mua & mã đơn ↓
+                                </a>
                             </div>
                         </div>
                     @endforeach
@@ -415,6 +429,210 @@
                     </button>
                 </div>
             </form>
+
+            <!-- 3. Per-Plan Manual Buyer Note & Order Code Manager -->
+            <div id="so-ghi-nguoi-mua" class="bg-white border border-[#E3E8EF] rounded-[12px] p-6 space-y-6">
+                <div class="pb-3 border-b border-[#E3E8EF] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-[#16202E]">
+                            3. Sổ ghi chú thủ công Người đã mua & Mã đơn theo từng gói
+                        </h2>
+                        <p class="text-xs text-[#16202E]/70 mt-0.5">
+                            Ghi nhanh trực tiếp vào từng gói: <strong>Ai đã mua</strong>, <strong>Mã đơn</strong> (để trống hệ thống tự sinh mã như <code>VS260001</code>), <strong>Thời gian đã mua</strong> và <strong>Ghi chú tài khoản/bảo hành</strong>.
+                        </p>
+                    </div>
+                    <a
+                        href="{{ route('admin.orders.index', ['service_id' => $service->id]) }}"
+                        class="text-xs font-semibold text-[#0068FF] hover:underline self-start"
+                    >
+                        Xem tất cả đơn của {{ $service->name }} trong Quản lý Đơn hàng →
+                    </a>
+                </div>
+
+                <div class="space-y-6">
+                    @foreach($plans as $plan)
+                        <div id="plan-buyers-{{ $plan->id }}" class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="px-2 py-0.5 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]">
+                                        {{ strtoupper($plan->tier) }}
+                                    </span>
+                                    <h3 class="text-base font-bold text-[#16202E]">
+                                        {{ $plan->name }}
+                                    </h3>
+                                    <span class="text-sm font-semibold text-[#0068FF]">
+                                        ({{ $plan->formatted_primary_price }})
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-3 text-xs">
+                                    <span class="px-2.5 py-1 bg-white border border-[#E3E8EF] rounded-[6px] font-medium text-[#16202E]">
+                                        {{ $plan->stock_display }}
+                                    </span>
+                                    <span class="px-2.5 py-1 bg-white border border-[#E3E8EF] rounded-[6px] font-semibold text-[#0068FF]">
+                                        Đã mua: {{ $plan->orders->count() }} đơn
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Quick Manual Buyer Entry Form for this Plan -->
+                            <form
+                                action="{{ route('admin.services.plans.orders.store', [$service, $plan]) }}"
+                                method="POST"
+                                class="bg-white border border-[#E3E8EF] rounded-[8px] p-3.5 mb-4"
+                            >
+                                @csrf
+                                <div class="text-xs font-semibold text-[#16202E] mb-2.5">
+                                    + Ghi chú thủ công người mua mới cho gói "{{ $plan->name }}"
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Mã đơn (trống = tự sinh)</label>
+                                        <input
+                                            type="text"
+                                            name="code"
+                                            placeholder="VD: VS260001"
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none font-mono"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Người đã mua *</label>
+                                        <input
+                                            type="text"
+                                            name="customer_name"
+                                            required
+                                            placeholder="Tên khách / Nick Zalo..."
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none font-semibold"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Số Zalo / SĐT</label>
+                                        <input
+                                            type="text"
+                                            name="customer_zalo"
+                                            placeholder="VD: 0901xxxxxx"
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Thời gian đã mua *</label>
+                                        <input
+                                            type="datetime-local"
+                                            name="purchased_at"
+                                            value="{{ now()->format('Y-m-d\TH:i') }}"
+                                            required
+                                            class="w-full h-9 px-2 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Giá chốt (VNĐ)</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1000"
+                                            name="price"
+                                            value="{{ $plan->primary_price ?? 0 }}"
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Ghi chú TK / Bảo hành</label>
+                                        <input
+                                            type="text"
+                                            name="note"
+                                            placeholder="Email nâng cấp, pass..."
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+                                        >
+                                    </div>
+                                </div>
+
+                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                                    @if($plan->stock !== null && $plan->stock > 0)
+                                        <label class="inline-flex items-center gap-1.5 text-xs text-[#16202E]/80 cursor-pointer">
+                                            <input type="checkbox" name="decrement_stock" value="1" checked>
+                                            <span>Tự động trừ 1 số lượng tồn kho của gói này (còn {{ $plan->stock - 1 }})</span>
+                                        </label>
+                                    @else
+                                        <span></span>
+                                    @endif
+
+                                    <button
+                                        type="submit"
+                                        class="h-8 px-4 text-xs font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[6px] cursor-pointer"
+                                    >
+                                        + Lưu người mua & mã đơn
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Buyers & Order Codes History Table for this Plan -->
+                            @if($plan->orders->isEmpty())
+                                <p class="text-xs text-[#16202E]/60 text-center py-2">
+                                    Chưa có ghi chú người mua nào cho gói này.
+                                </p>
+                            @else
+                                <div class="bg-white border border-[#E3E8EF] rounded-[8px] overflow-x-auto">
+                                    <table class="w-full text-xs text-left">
+                                        <thead class="bg-[#F5F7FA] border-b border-[#E3E8EF] text-[#16202E]/70 uppercase">
+                                            <tr>
+                                                <th class="py-2 px-3">Mã đơn</th>
+                                                <th class="py-2 px-3">Người đã mua</th>
+                                                <th class="py-2 px-3">Số Zalo / Liên hệ</th>
+                                                <th class="py-2 px-3">Thời gian đã mua</th>
+                                                <th class="py-2 px-3">Giá tiền</th>
+                                                <th class="py-2 px-3">Ghi chú thủ công</th>
+                                                <th class="py-2 px-3 text-right">Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-[#E3E8EF]">
+                                            @foreach($plan->orders as $planOrder)
+                                                <tr>
+                                                    <td class="py-2.5 px-3 font-mono font-bold text-[#0068FF] whitespace-nowrap">
+                                                        {{ $planOrder->code }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 font-semibold text-[#16202E]">
+                                                        {{ $planOrder->customer_name }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 text-[#16202E]/80">
+                                                        {{ $planOrder->customer_zalo }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 text-[#16202E]/80 whitespace-nowrap">
+                                                        {{ ($planOrder->purchased_at ?? $planOrder->created_at)?->format('d/m/Y H:i') }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 font-semibold text-[#16202E] whitespace-nowrap">
+                                                        {{ $planOrder->formatted_price }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 text-[#16202E]/80 max-w-xs">
+                                                        {{ $planOrder->note ?: '—' }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-2">
+                                                        <a href="{{ route('admin.orders.edit', $planOrder) }}" class="font-semibold text-[#0068FF] hover:underline">
+                                                            Sửa
+                                                        </a>
+                                                        <form action="{{ route('admin.orders.destroy', $planOrder) }}" method="POST" class="inline" onsubmit="return confirm('Xóa mã đơn {{ $planOrder->code }}?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="font-semibold text-red-600 hover:underline cursor-pointer">
+                                                                Xóa
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
         @endif
     </div>
 @endsection

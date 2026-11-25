@@ -50,6 +50,8 @@ Route::prefix('quan-tri')->name('admin.')->group(function (): void {
         Route::resource('services', AdminServiceController::class)->except(['show']);
         Route::put('/services/{service}/plans', [AdminServiceController::class, 'updatePlans'])
             ->name('services.plans.update');
+        Route::post('/services/{service}/plans/{plan}/orders', [AdminServiceController::class, 'storePlanOrder'])
+            ->name('services.plans.orders.store');
 
         Route::get('/orders/export-csv', [AdminOrderController::class, 'exportCsv'])->name('orders.export-csv');
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
