@@ -20,86 +20,87 @@
     data-raw-price-1m="{{ $plan->price_1m ?? '' }}"
     data-raw-price-3m="{{ $plan->price_3m ?? '' }}"
     data-raw-price-12m="{{ $plan->price_12m ?? '' }}"
-    class="flex flex-col justify-between bg-white rounded-[12px] p-5 sm:p-6 border {{ $isPro ? 'border-[#0068FF]' : 'border-[#E3E8EF]' }} hover:border-[#0068FF] transition-colors"
+    class="flex flex-col justify-between bg-white rounded-[12px] p-5 border {{ $isPro ? 'border-[#0068FF]' : 'border-[#E3E8EF]' }} hover:border-[#0068FF] transition-colors"
 >
     <div>
-        <!-- Top Badges: Tier + Duration + Stock -->
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 text-xs font-semibold uppercase tracking-wider rounded-[6px] border {{ $isVip ? 'bg-[#16202E] text-white border-[#16202E]' : ($isPro ? 'bg-[#0068FF] text-white border-[#0068FF]' : 'bg-[#F5F7FA] text-[#16202E]/80 border-[#E3E8EF]') }}">
-                    {{ strtoupper($plan->tier) }}
-                </span>
-                @if(!empty($plan->duration_label))
-                    <span class="px-2 py-0.5 text-xs font-medium text-[#16202E] bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
-                        {{ $plan->duration_label }}
-                    </span>
+        <!-- Compact Header: Brand Avatar + Plan Name + Stock -->
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                @if($planImageUrl)
+                    <img
+                        src="{{ $planImageUrl }}"
+                        alt="{{ $plan->name }}"
+                        loading="lazy"
+                        class="w-10 h-10 rounded-[10px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1.5 shrink-0"
+                    >
+                @else
+                    <div
+                        class="w-10 h-10 rounded-[10px] bg-[#F5F7FA] border border-[#E3E8EF] text-[#16202E] font-bold text-sm inline-flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                    >
+                        {{ $service->initial_letter }}
+                    </div>
                 @endif
+
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-[#16202E] leading-snug">
+                        {{ $plan->name }}
+                    </h3>
+
+                    <!-- Compact Badges: Duration & Warranty (single place, no repetition) -->
+                    <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                        @if(!empty($plan->duration_label))
+                            <span class="px-2 py-0.5 text-xs font-medium text-[#16202E]/80 bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
+                                {{ $plan->duration_label }}
+                            </span>
+                        @endif
+
+                        @if(!empty($plan->warranty_label))
+                            <span class="px-2 py-0.5 text-xs font-medium text-[#0068FF] bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
+                                {{ $plan->warranty_label }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             <!-- Stock Badge -->
-            <span class="px-2 py-0.5 text-xs font-semibold rounded-[6px] border {{ $isOutOfStock ? 'bg-[#F5F7FA] text-[#16202E]/50 border-[#E3E8EF]' : 'bg-[#F5F7FA] text-[#16202E] border-[#E3E8EF]' }}">
+            <span class="shrink-0 px-2 py-0.5 text-xs font-semibold rounded-[6px] border {{ $isOutOfStock ? 'bg-[#F5F7FA] text-[#16202E]/50 border-[#E3E8EF]' : 'bg-[#F5F7FA] text-[#16202E] border-[#E3E8EF]' }}">
                 {{ $plan->stock_display }}
             </span>
         </div>
 
-        <!-- Plan Image + Plan Title -->
-        <div class="flex items-start gap-3">
-            @if($planImageUrl)
-                <img
-                    src="{{ $planImageUrl }}"
-                    alt="{{ $plan->name }}"
-                    loading="lazy"
-                    class="w-10 h-10 rounded-[8px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1 shrink-0 mt-0.5"
-                >
-            @else
-                <div
-                    class="w-10 h-10 rounded-[8px] bg-[#F5F7FA] border border-[#E3E8EF] text-[#16202E] font-bold text-sm inline-flex items-center justify-center shrink-0 mt-0.5"
-                    aria-hidden="true"
-                >
-                    {{ $service->initial_letter }}
-                </div>
-            @endif
-
-            <div class="min-w-0 flex-1">
-                <h3 class="text-base sm:text-lg font-bold text-[#16202E] leading-snug">
-                    {{ $plan->name }}
-                </h3>
-                @if(!empty($plan->warranty_label))
-                    <p class="text-xs font-medium text-[#0068FF] mt-0.5">
-                        {{ $plan->warranty_label }}
-                    </p>
+        <!-- Price Block -->
+        <div class="mt-4 pt-3.5 border-t border-[#E3E8EF] flex items-baseline justify-between gap-2">
+            <div>
+                <span data-plan-price-display class="text-2xl font-bold text-[#0068FF]">
+                    {{ $initialFormatted }}
+                </span>
+                @if($useDurationSwitcher)
+                    <span data-plan-duration-label class="text-xs text-[#16202E]/70 ml-1">
+                        {{ $initialPrice ? "/ {$defaultDuration} tháng" : '' }}
+                    </span>
                 @endif
             </div>
+
+            @if($isVip)
+                <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-[6px] bg-[#16202E] text-white">
+                    VIP
+                </span>
+            @endif
         </div>
 
-        @if($plan->description)
+        @if(!empty($plan->description))
             <p class="text-sm text-[#16202E]/75 mt-2.5 leading-relaxed">
                 {{ $plan->description }}
             </p>
         @endif
 
-        <div class="mt-4 pb-4 border-b border-[#E3E8EF]">
-            <div class="flex items-baseline gap-1.5 flex-wrap">
-                <span data-plan-price-display class="text-2xl font-bold text-[#0068FF]">
-                    {{ $initialFormatted }}
-                </span>
-                <span data-plan-duration-label class="text-sm text-[#16202E]/70">
-                    @if($useDurationSwitcher)
-                        {{ $initialPrice ? "/ {$defaultDuration} tháng" : 'Báo giá trực tiếp qua Zalo' }}
-                    @elseif(!empty($plan->duration_label) && $initialPrice)
-                        / {{ $plan->duration_label }}
-                    @elseif(!$initialPrice)
-                        Báo giá trực tiếp qua Zalo
-                    @endif
-                </span>
-            </div>
-        </div>
-
         @if(!empty($plan->features) && is_array($plan->features))
-            <ul class="mt-4 space-y-2 text-sm text-[#16202E]/85">
+            <ul class="mt-3 space-y-1.5 text-sm text-[#16202E]/85">
                 @foreach($plan->features as $feature)
                     <li class="flex items-start gap-2">
-                        <svg class="w-4 h-4 text-[#0068FF] shrink-0 mt-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <svg class="w-4 h-4 text-[#0068FF] shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                             <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
                         </svg>
                         <span>{{ $feature }}</span>
@@ -109,7 +110,7 @@
         @endif
     </div>
 
-    <div class="mt-5 pt-3">
+    <div class="mt-4 pt-2">
         <form action="{{ route('go-zalo') }}" method="POST" data-go-zalo-form data-fallback-zalo="{{ $zaloPhone }}">
             @csrf
             <input type="hidden" name="service_id" value="{{ $service->id }}">
@@ -118,7 +119,7 @@
 
             <button
                 type="submit"
-                class="w-full h-11 px-4 rounded-[8px] font-semibold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2 {{ ($initialPrice && !$isOutOfStock) ? 'bg-[#0068FF] text-white hover:bg-[#0055D4]' : 'bg-[#F5F7FA] text-[#16202E] border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
+                class="w-full h-10 px-4 rounded-[8px] font-semibold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-2 {{ ($initialPrice && !$isOutOfStock) ? 'bg-[#0068FF] text-white hover:bg-[#0055D4]' : 'bg-[#F5F7FA] text-[#16202E] border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
             >
                 <span data-plan-btn-text>
                     @if($isOutOfStock)

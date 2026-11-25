@@ -12,8 +12,8 @@ use Illuminate\Support\Str;
 class CategoryAndServiceSeeder extends Seeder
 {
     /**
-     * Seed 7 categories, 65 digital services with local SVG brand logos,
-     * and exact packages/prices/stock for services shown in the user's screenshots.
+     * Seed 7 categories, 65 digital services with authentic local PNG brand logos,
+     * and concise, non-repetitive package details from the user's screenshots.
      */
     public function run(): void
     {
@@ -169,11 +169,11 @@ class CategoryAndServiceSeeder extends Seeder
                 $serviceSlug = Str::slug($serviceName);
                 $isFeatured = in_array($serviceName, $featuredNames, true);
 
-                $logoRelativePath = "logos/{$serviceSlug}.svg";
-                File::put(
-                    storage_path('app/public/'.$logoRelativePath),
-                    $this->generateBrandSvg($serviceSlug, $serviceName)
-                );
+                // Prefer real brand PNG logo stored in storage/app/public/logos/{slug}.png
+                $pngRelativePath = "logos/{$serviceSlug}.png";
+                $logoRelativePath = File::exists(storage_path('app/public/'.$pngRelativePath))
+                    ? $pngRelativePath
+                    : null;
 
                 $service = Service::withTrashed()->updateOrCreate(
                     ['slug' => $serviceSlug],
@@ -181,8 +181,8 @@ class CategoryAndServiceSeeder extends Seeder
                         'category_id' => $category->id,
                         'name' => $serviceName,
                         'logo_path' => $logoRelativePath,
-                        'short_description' => "Gói dịch vụ và tài khoản {$serviceName} bản quyền, kích hoạt nhanh qua Zalo, bảo hành trọn thời hạn.",
-                        'description' => "Cung cấp các gói {$serviceName} từ cơ bản đến cao cấp phù hợp cho nhu cầu cá nhân và đội nhóm.\n\n- Hỗ trợ kích hoạt hoặc bàn giao tài khoản nhanh trong ngày.\n- Bảo hành uy tín theo đúng quy định của từng gói dịch vụ.\n- Tư vấn chọn gói phù hợp trực tiếp qua Zalo 0901809114.",
+                        'short_description' => "Tài khoản & gói dịch vụ {$serviceName} chính hãng, nhận nhanh qua Zalo.",
+                        'description' => "Cung cấp các gói {$serviceName} đa dạng thời hạn cho cá nhân và đội nhóm.\n- Kích hoạt hoặc bàn giao nhanh trong ngày.\n- Bảo hành đúng theo chính sách ghi trên từng gói.\n- Hỗ trợ trực tiếp qua Zalo 0901809114.",
                         'badge' => isset($customPlansBySlug[$serviceSlug]) ? 'Sẵn hàng' : ($isFeatured ? 'Phổ biến' : null),
                         'sort_order' => $srvIndex + 1,
                         'is_active' => true,
@@ -218,7 +218,7 @@ class CategoryAndServiceSeeder extends Seeder
     }
 
     /**
-     * Exact packages, prices, and stock quantities extracted from the user's screenshots.
+     * Concise, non-repetitive packages & prices extracted from the user's screenshots.
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -229,99 +229,64 @@ class CategoryAndServiceSeeder extends Seeder
             'adobe' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Adobe All Apps 7 ngày BHF',
+                    'name' => 'Adobe All Apps 7 ngày',
                     'duration_label' => '7 ngày',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Trọn bộ ứng dụng Adobe Creative Cloud dùng thử hoặc ngắn hạn 7 ngày.',
-                    'features' => [
-                        'Sử dụng đầy đủ bộ ứng dụng Adobe All Apps',
-                        'Thời hạn sử dụng: 7 ngày',
-                        'Bảo hành Full (BHF) suốt thời gian gói',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Trọn bộ ứng dụng Adobe Creative Cloud'],
                     'price_1m' => 95000,
                     'stock' => 74,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Adobe All Apps 14 ngày BHF',
+                    'name' => 'Adobe All Apps 14 ngày',
                     'duration_label' => '14 ngày',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Trọn bộ ứng dụng Adobe Creative Cloud thời hạn 14 ngày.',
-                    'features' => [
-                        'Sử dụng đầy đủ bộ ứng dụng Adobe All Apps',
-                        'Thời hạn sử dụng: 14 ngày',
-                        'Bảo hành Full (BHF) suốt thời gian gói',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Trọn bộ ứng dụng Adobe Creative Cloud'],
                     'price_1m' => 150000,
                     'stock' => 42,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Adobe All Apps 30 ngày BHF',
+                    'name' => 'Adobe All Apps 30 ngày',
                     'duration_label' => '30 ngày',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Adobe All Apps 30 ngày ổn định, bảo hành trọn gói.',
-                    'features' => [
-                        'Mở khóa toàn bộ ứng dụng Adobe (Photoshop, Illustrator, Premiere...)',
-                        'Thời hạn sử dụng: 30 ngày',
-                        'Bảo hành Full (BHF) 1 đổi 1',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Mở khóa toàn bộ Photoshop, Illustrator, Premiere...'],
                     'price_1m' => 250000,
                     'stock' => 25,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Slot Adobe All Apps 1 tháng BHF',
+                    'name' => 'Slot Adobe All Apps 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Slot nâng cấp Adobe All Apps 1 tháng bảo hành full.',
-                    'features' => [
-                        'Slot Adobe All Apps chính hãng',
-                        'Thời hạn sử dụng: 1 tháng',
-                        'Bảo hành Full (BHF) suốt thời gian sử dụng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Nâng cấp theo Slot chính hãng ổn định'],
                     'price_1m' => 270000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Adobe All Apps ByPass 1 tháng BHF',
+                    'name' => 'Adobe All Apps ByPass 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói Adobe All Apps ByPass tiết kiệm chi phí theo tháng.',
-                    'features' => [
-                        'Sử dụng các ứng dụng Adobe trên máy tính',
-                        'Thời hạn sử dụng: 1 tháng',
-                        'Bảo hành Full (BHF)',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Gói ByPass tiết kiệm sử dụng trên PC'],
                     'price_1m' => 155000,
                     'stock' => 42,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => '[VIP] Adobe Cloud Pro All Apps 4 tháng BH 2 tháng',
+                    'name' => 'Adobe Cloud Pro All Apps 4 tháng (BH 2T)',
                     'duration_label' => '4 tháng',
-                    'warranty_label' => 'Bảo hành 2 tháng',
-                    'description' => 'Gói VIP Adobe Cloud Pro All Apps thời hạn 4 tháng.',
-                    'features' => [
-                        'Tài khoản VIP Adobe Cloud Pro All Apps',
-                        'Thời hạn gói: 4 tháng',
-                        'Chính sách bảo hành: 2 tháng',
-                    ],
+                    'warranty_label' => 'BH 2 tháng',
+                    'features' => ['Tài khoản Cloud Pro All Apps cao cấp'],
                     'price_1m' => 700000,
                     'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => '[VIP] Adobe Cloud Pro All Apps 4 tháng BHF',
+                    'name' => 'Adobe Cloud Pro All Apps 4 tháng (BHF)',
                     'duration_label' => '4 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói VIP Adobe Cloud Pro All Apps 4 tháng bảo hành trọn thời gian.',
-                    'features' => [
-                        'Tài khoản VIP Adobe Cloud Pro All Apps cao cấp',
-                        'Thời hạn sử dụng: 4 tháng',
-                        'Bảo hành Full (BHF) trọn 4 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Tài khoản Cloud Pro All Apps bảo hành trọn 4 tháng'],
                     'price_1m' => 900000,
                     'stock' => 4,
                 ],
@@ -331,43 +296,28 @@ class CategoryAndServiceSeeder extends Seeder
             'cursor' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'API Cursor Pro 2600 Credits 1 tháng BHF',
+                    'name' => 'API Cursor Pro 2600 Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói API Cursor Pro hạn mức 2600 Credits dùng trong 1 tháng.',
-                    'features' => [
-                        'Hạn mức: 2.600 Credits / 1 tháng',
-                        'Tích hợp trình lập trình AI Cursor Pro',
-                        'Bảo hành Full (BHF) suốt 1 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Hạn mức 2.600 Credits sử dụng trong tháng'],
                     'price_1m' => 199000,
                     'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'API Cursor Pro 400 Credits/ngày 1 tháng BHF',
+                    'name' => 'API Cursor Pro 400 Credits/ngày',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói API Cursor Pro cấp 400 Credits mỗi ngày suốt 1 tháng.',
-                    'features' => [
-                        'Hạn mức: 400 Credits / ngày (làm mới hàng ngày)',
-                        'Thời hạn sử dụng: 1 tháng',
-                        'Bảo hành Full (BHF) 1 đổi 1',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Làm mới 400 Credits mỗi ngày suốt 1 tháng'],
                     'price_1m' => 299000,
                     'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'API Cursor Pro 6500 Credits 1 tháng BHF',
+                    'name' => 'API Cursor Pro 6500 Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói API Cursor Pro hạn mức lớn 6500 Credits trong 1 tháng.',
-                    'features' => [
-                        'Hạn mức tổng: 6.500 Credits / 1 tháng',
-                        'Phù hợp lập trình viên cường độ cao',
-                        'Bảo hành Full (BHF) trọn thời hạn',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Hạn mức lớn 6.500 Credits cho lập trình cường độ cao'],
                     'price_1m' => 299000,
                     'stock' => 1,
                 ],
@@ -377,48 +327,33 @@ class CategoryAndServiceSeeder extends Seeder
             'autodesk' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Autodesk Full Apps Bản quyền 1 năm BHF',
+                    'name' => 'Autodesk Full Apps Bản quyền 1 năm',
                     'duration_label' => '1 năm',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói Autodesk Full Apps bản quyền thời hạn 1 năm bảo hành full.',
-                    'features' => [
-                        'Mở khóa trọn bộ Autodesk (AutoCAD, Revit, 3ds Max, Maya...)',
-                        'Thời hạn sử dụng: 1 năm',
-                        'Bảo hành Full (BHF) suốt 1 năm',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Trọn bộ AutoCAD, Revit, 3ds Max, Maya...'],
                     'price_1m' => 59000,
                     'price_12m' => 59000,
                     'stock' => 173,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Nâng Cấp Autodesk 1 App 3 năm BH 1 năm',
+                    'name' => 'Nâng Cấp Autodesk 1 App 3 năm',
                     'duration_label' => '3 năm',
-                    'warranty_label' => 'Bảo hành 1 năm',
-                    'description' => 'Nâng cấp chính chủ 1 ứng dụng Autodesk tự chọn thời hạn 3 năm.',
-                    'features' => [
-                        'Nâng cấp 1 App Autodesk tùy chọn trên tài khoản của bạn',
-                        'Thời hạn gói: 3 năm',
-                        'Bảo hành uy tín 1 năm',
-                    ],
+                    'warranty_label' => 'BH 1 năm',
+                    'features' => ['Nâng cấp chính chủ 1 ứng dụng Autodesk tự chọn'],
                     'price_1m' => 99000,
                     'price_12m' => 99000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Nâng Cấp Autodesk Full Apps 3 năm BH 1 năm',
+                    'name' => 'Nâng Cấp Autodesk Full Apps 3 năm',
                     'duration_label' => '3 năm',
-                    'warranty_label' => 'Bảo hành 1 năm',
-                    'description' => 'Nâng cấp trọn bộ Autodesk Full Apps thời hạn 3 năm.',
-                    'features' => [
-                        'Nâng cấp toàn bộ ứng dụng Autodesk Full Apps',
-                        'Thời hạn gói: 3 năm',
-                        'Bảo hành 1 năm trực tiếp qua Zalo',
-                    ],
+                    'warranty_label' => 'BH 1 năm',
+                    'features' => ['Nâng cấp chính chủ trọn bộ ứng dụng Autodesk'],
                     'price_1m' => 139000,
                     'price_12m' => 139000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
             ],
 
@@ -426,101 +361,66 @@ class CategoryAndServiceSeeder extends Seeder
             'canva' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Canva Pro chính chủ 1 tháng BHF',
+                    'name' => 'Canva Pro chính chủ 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Nâng cấp Canva Pro trực tiếp trên email chính chủ của bạn 1 tháng.',
-                    'features' => [
-                        'Nâng cấp trực tiếp trên tài khoản Canva chính chủ',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành Full (BHF)',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Nâng cấp trực tiếp trên email của bạn'],
                     'price_1m' => 12000,
                     'stock' => 79,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Slot Canva Pro 1 tháng BHF',
+                    'name' => 'Slot Canva Pro 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tham gia đội Canva Pro 1 tháng mở khóa đầy đủ tính năng.',
-                    'features' => [
-                        'Mở khóa toàn bộ kho mẫu, font chữ và công cụ xóa nền Pro',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành Full (BHF)',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Tham gia đội mở khóa đầy đủ kho mẫu & xóa nền Pro'],
                     'price_1m' => 12000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Slot Canva Education 1 năm BHF',
+                    'name' => 'Slot Canva Education 1 năm',
                     'duration_label' => '1 năm',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói Canva Education 1 năm tiết kiệm chi phí, bảo hành trọn năm.',
-                    'features' => [
-                        'Tài khoản thuộc nhóm Canva Education',
-                        'Thời hạn sử dụng: 1 năm',
-                        'Bảo hành Full (BHF) 12 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Gói Giáo dục tiết kiệm, sử dụng ổn định 12 tháng'],
                     'price_1m' => 15000,
                     'price_12m' => 15000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Slot Canva Pro 1 năm BHF',
+                    'name' => 'Slot Canva Pro 1 năm',
                     'duration_label' => '1 năm',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói Slot Canva Pro dài hạn 1 năm, ổn định, bảo hành full.',
-                    'features' => [
-                        'Sử dụng đầy đủ tính năng Canva Pro & AI Magic Studio',
-                        'Thời hạn sử dụng: 1 năm',
-                        'Bảo hành Full (BHF) suốt 12 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Đầy đủ tính năng Canva Pro & AI Magic Studio'],
                     'price_1m' => 99000,
                     'price_12m' => 99000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Admin 100 Slot Canva Business 1 tháng BHF',
+                    'name' => 'Admin 100 Slot Canva Business 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Admin quản lý 100 thành viên Canva Business 1 tháng.',
-                    'features' => [
-                        'Quyền Admin mời tối đa 100 Slot thành viên',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành Full (BHF)',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Tài khoản Admin chủ đội mời tối đa 100 thành viên'],
                     'price_1m' => 35000,
                     'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Admin 50 Slot Canva Pro Vĩnh viễn BH 7 ngày',
+                    'name' => 'Admin 50 Slot Canva Pro Vĩnh viễn',
                     'duration_label' => 'Vĩnh viễn',
-                    'warranty_label' => 'Bảo hành 7 ngày',
-                    'description' => 'Tài khoản Admin quản lý 50 Slot Canva Pro.',
-                    'features' => [
-                        'Quyền Admin chủ đội mời 50 Slot Canva Pro',
-                        'Loại gói: Vĩnh viễn',
-                        'Bảo hành: 7 ngày',
-                    ],
+                    'warranty_label' => 'BH 7 ngày',
+                    'features' => ['Quyền Admin chủ đội mời 50 Slot Canva Pro'],
                     'price_1m' => 890000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Admin 50 Slot Canva Pro NonProfit 1 năm BHF',
+                    'name' => 'Admin 50 Slot Canva Pro NonProfit 1 năm',
                     'duration_label' => '1 năm',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Admin chủ đội 50 Slot Canva Pro NonProfit 1 năm BHF.',
-                    'features' => [
-                        'Quyền Admin mời và quản lý 50 Slot Canva Pro NonProfit',
-                        'Thời hạn sử dụng: 1 năm',
-                        'Bảo hành Full (BHF) trọn 1 năm',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Quyền Admin quản lý 50 Slot Canva Pro NonProfit'],
                     'price_1m' => 2300000,
                     'price_12m' => 2300000,
                     'stock' => 2,
@@ -531,58 +431,38 @@ class CategoryAndServiceSeeder extends Seeder
             'capcut' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Capcut Pro 1 tháng BHF',
+                    'name' => 'Capcut Pro 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Capcut Pro 1 tháng sử dụng trên điện thoại & máy tính.',
-                    'features' => [
-                        'Mở khóa toàn bộ hiệu ứng, chuyển cảnh, phụ đề tự động Pro',
-                        'Thời hạn sử dụng: 1 tháng',
-                        'Bảo hành Full (BHF)',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Dùng trên Điện thoại & Máy tính, mở khóa hiệu ứng Pro'],
                     'price_1m' => 50000,
                     'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Capcut Pro 3 tháng BHF',
+                    'name' => 'Capcut Pro 3 tháng',
                     'duration_label' => '3 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Capcut Pro thời hạn 3 tháng bảo hành trọn gói.',
-                    'features' => [
-                        'Đầy đủ tính năng Capcut Pro trên PC, Web và Mobile',
-                        'Thời hạn sử dụng: 3 tháng',
-                        'Bảo hành Full (BHF) suốt 3 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Đầy đủ hiệu ứng, phụ đề tự động & xóa nền Pro'],
                     'price_1m' => 180000,
                     'price_3m' => 180000,
                     'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Capcut Pro 6 tháng BHF',
+                    'name' => 'Capcut Pro 6 tháng',
                     'duration_label' => '6 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Tài khoản Capcut Pro thời hạn 6 tháng tiết kiệm hơn.',
-                    'features' => [
-                        'Đầy đủ tính năng Capcut Pro & lưu trữ đám mây',
-                        'Thời hạn sử dụng: 6 tháng',
-                        'Bảo hành Full (BHF) suốt 6 tháng',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Đầy đủ tính năng Capcut Pro & lưu trữ đám mây'],
                     'price_1m' => 250000,
                     'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Capcut Pro 12 tháng BHF',
+                    'name' => 'Capcut Pro 12 tháng',
                     'duration_label' => '12 tháng',
-                    'warranty_label' => 'Bảo hành Full (BHF)',
-                    'description' => 'Gói Capcut Pro 12 tháng tối ưu chi phí cho nhà sáng tạo nội dung.',
-                    'features' => [
-                        'Sử dụng trọn bộ công cụ chỉnh sửa video Capcut Pro',
-                        'Thời hạn sử dụng: 12 tháng',
-                        'Bảo hành Full (BHF) trọn 1 năm',
-                    ],
+                    'warranty_label' => 'BHF',
+                    'features' => ['Gói năm tiết kiệm nhất cho nhà sáng tạo nội dung'],
                     'price_1m' => 370000,
                     'price_12m' => 370000,
                     'stock' => 3,
@@ -596,11 +476,7 @@ class CategoryAndServiceSeeder extends Seeder
                     'name' => 'OTP Ver Codex/GPT',
                     'duration_label' => '1 lượt',
                     'warranty_label' => 'Nhận mã ngay',
-                    'description' => 'Mã OTP xác thực tài khoản Codex / ChatGPT nhanh chóng.',
-                    'features' => [
-                        'Hỗ trợ nhận mã OTP verify Codex / ChatGPT',
-                        'Xử lý nhanh qua Zalo',
-                    ],
+                    'features' => ['Hỗ trợ nhận mã OTP xác thực Codex / ChatGPT'],
                     'price_1m' => 9000,
                     'stock' => 611,
                 ],
@@ -608,95 +484,63 @@ class CategoryAndServiceSeeder extends Seeder
                     'tier' => ServicePlan::TIER_BASIC,
                     'name' => 'ChatGPT Offer Trial Plus 1 tháng (G Pay)',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Hỗ trợ kích hoạt',
-                    'description' => 'Gói Offer Trial ChatGPT Plus 1 tháng thanh toán qua Google Pay.',
-                    'features' => [
-                        'Trải nghiệm tính năng ChatGPT Plus 1 tháng',
-                        'Kích hoạt qua Offer Trial (G Pay)',
-                    ],
+                    'warranty_label' => 'Kích hoạt G Pay',
+                    'features' => ['Trải nghiệm ChatGPT Plus qua Offer Trial'],
                     'price_1m' => 12000,
                     'stock' => 1592,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Code Chatgpt Go 3 tháng BH 24H',
+                    'name' => 'Code Chatgpt Go 3 tháng',
                     'duration_label' => '3 tháng',
-                    'warranty_label' => 'Bảo hành 24H',
-                    'description' => 'Code kích hoạt gói ChatGPT Go thời hạn 3 tháng.',
-                    'features' => [
-                        'Code kích hoạt thời hạn 3 tháng',
-                        'Bảo hành 24 giờ sau khi nhận code',
-                    ],
+                    'warranty_label' => 'BH 24H',
+                    'features' => ['Mã code kích hoạt gói ChatGPT Go'],
                     'price_1m' => 99000,
                     'price_3m' => 99000,
                     'stock' => 18,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'ChatGPT Plus 1 tháng BH 3 ngày',
+                    'name' => 'ChatGPT Plus 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Tài khoản ChatGPT Plus 1 tháng mở khóa các mô hình GPT mới nhất.',
-                    'features' => [
-                        'Tài khoản đã nâng cấp sẵn ChatGPT Plus 1 tháng',
-                        'Sử dụng tạo ảnh, phân tích file, reasoning nâng cao',
-                        'Bảo hành 3 ngày đầu sử dụng',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Tài khoản nâng cấp sẵn Plus, mở khóa mô hình mới nhất'],
                     'price_1m' => 120000,
                     'stock' => 15,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Slot ChatGPT Business 1 tháng BH 1 ngày',
+                    'name' => 'Slot ChatGPT Business 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 1 ngày',
-                    'description' => 'Slot tham gia workspace ChatGPT Business (Team) 1 tháng.',
-                    'features' => [
-                        'Hạn mức tin nhắn cao hơn gói Plus thông thường',
-                        'Workspace riêng tư trong gói Business',
-                        'Bảo hành 1 ngày',
-                    ],
+                    'warranty_label' => 'BH 1 ngày',
+                    'features' => ['Tham gia workspace Business riêng tư, hạn mức cao'],
                     'price_1m' => 300000,
-                    'stock' => null, // ∞
+                    'stock' => null,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'ChatGPT Business 125$ Plan 1 tháng BH 3 ngày',
+                    'name' => 'ChatGPT Business 125$ Plan 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Gói ChatGPT Business 125$ Plan 1 tháng dành cho nhóm.',
-                    'features' => [
-                        'Gói ChatGPT Business 125$ Plan chính hãng',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Gói Business 125$ Plan chính hãng cho đội nhóm'],
                     'price_1m' => 900000,
                     'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'ChatGPT Pro 200$ - 1 tháng BH Login',
+                    'name' => 'ChatGPT Pro 200$ - 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành Login',
-                    'description' => 'Tài khoản ChatGPT Pro (gói 200$/tháng của OpenAI) hạn mức tối đa.',
-                    'features' => [
-                        'Gói ChatGPT Pro 200$ cao cấp nhất của OpenAI',
-                        'Truy cập không giới hạn các mô hình o1/o3 Pro & Sora',
-                        'Bảo hành đăng nhập (BH Login)',
-                    ],
+                    'warranty_label' => 'BH Login',
+                    'features' => ['Gói 200$/tháng cao cấp nhất, không giới hạn o1/o3 Pro'],
                     'price_1m' => 2100000,
                     'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'ChatGPT Pro 500$ - 1 tháng KBH',
+                    'name' => 'ChatGPT Pro 500$ - 1 tháng',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Không bảo hành (KBH)',
-                    'description' => 'Gói ChatGPT Pro hạn mức 500$ trong 1 tháng.',
-                    'features' => [
-                        'Tài khoản ChatGPT Pro 500$ hạn mức cực lớn',
-                        'Thời hạn: 1 tháng (KBH)',
-                    ],
+                    'warranty_label' => 'KBH',
+                    'features' => ['Tài khoản ChatGPT Pro 500$ hạn mức cực lớn'],
                     'price_1m' => 3100000,
                     'stock' => 1,
                 ],
@@ -706,29 +550,19 @@ class CategoryAndServiceSeeder extends Seeder
             'dreamina' => [
                 [
                     'tier' => ServicePlan::TIER_BASIC,
-                    'name' => 'Dreamina Basic 4,7K Credits 1 tháng BH 3 ngày',
+                    'name' => 'Dreamina Basic 4,7K Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Tài khoản Dreamina AI tạo ảnh & video có sẵn 4.700 Credits.',
-                    'features' => [
-                        'Có sẵn 4.700 Credits sử dụng trong 1 tháng',
-                        'Tạo ảnh & video AI chất lượng cao trên Dreamina',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Có sẵn 4.700 Credits tạo ảnh & video AI'],
                     'price_1m' => 125000,
                     'stock' => 4,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Dreamina Advanced 8,6K Credits 1 tháng BH 3 ngày',
+                    'name' => 'Dreamina Advanced 8,6K Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Tài khoản Dreamina Advanced 8.600 Credits trong 1 tháng.',
-                    'features' => [
-                        'Có sẵn 8.600 Credits gói Advanced',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Có sẵn 8.600 Credits gói Advanced'],
                     'price_1m' => 750000,
                     'stock' => 1,
                 ],
@@ -736,54 +570,35 @@ class CategoryAndServiceSeeder extends Seeder
                     'tier' => ServicePlan::TIER_PRO,
                     'name' => 'Dreamina US 8K6 Credits 7 ngày',
                     'duration_label' => '7 ngày',
-                    'warranty_label' => 'Hỗ trợ kích hoạt',
-                    'description' => 'Tài khoản Dreamina US có sẵn 8.600 Credits dùng trong 7 ngày.',
-                    'features' => [
-                        'Tài khoản vùng US có sẵn 8.600 Credits',
-                        'Thời hạn sử dụng: 7 ngày',
-                    ],
+                    'warranty_label' => 'Tài khoản US',
+                    'features' => ['Tài khoản vùng US có sẵn 8.600 Credits'],
                     'price_1m' => 770000,
                     'stock' => 4,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Dreamina Advanced 53,4K Credits 1 tháng BH 3 ngày',
+                    'name' => 'Dreamina Advanced 53,4K Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Gói Dreamina Advanced 53.400 Credits cho studio và creator.',
-                    'features' => [
-                        'Hạn mức lớn: 53.400 Credits trong 1 tháng',
-                        'Tốc độ render ưu tiên của gói Advanced',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Hạn mức 53.400 Credits tốc độ render ưu tiên'],
                     'price_1m' => 1750000,
                     'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Dreamina 59K Credits 1 tháng BH 3 ngày',
+                    'name' => 'Dreamina 59K Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Tài khoản Dreamina 59.000 Credits sử dụng trong 1 tháng.',
-                    'features' => [
-                        'Có sẵn 59.000 Credits',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Hạn mức lớn 59.000 Credits cho studio'],
                     'price_1m' => 3500000,
                     'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
-                    'name' => 'Dreamina 64K Credits 1 tháng BH 15 ngày',
+                    'name' => 'Dreamina 64K Credits',
                     'duration_label' => '1 tháng',
-                    'warranty_label' => 'Bảo hành 15 ngày',
-                    'description' => 'Gói VIP Dreamina 64.000 Credits kèm bảo hành dài 15 ngày.',
-                    'features' => [
-                        'Có sẵn 64.000 Credits',
-                        'Thời hạn: 1 tháng',
-                        'Bảo hành mở rộng 15 ngày',
-                    ],
+                    'warranty_label' => 'BH 15 ngày',
+                    'features' => ['Hạn mức 64.000 Credits kèm bảo hành dài 15 ngày'],
                     'price_1m' => 3800000,
                     'stock' => 3,
                 ],
@@ -793,15 +608,10 @@ class CategoryAndServiceSeeder extends Seeder
             'duolingo' => [
                 [
                     'tier' => ServicePlan::TIER_PRO,
-                    'name' => 'Redeem Duolingo Super 1 năm BH 3 ngày',
+                    'name' => 'Redeem Duolingo Super 1 năm',
                     'duration_label' => '1 năm',
-                    'warranty_label' => 'Bảo hành 3 ngày',
-                    'description' => 'Nâng cấp Redeem Duolingo Super 1 năm không giới hạn trái tim, không quảng cáo.',
-                    'features' => [
-                        'Nâng cấp Duolingo Super thời hạn 1 năm',
-                        'Không quảng cáo, trái tim vô hạn, luyện tập lỗi sai cá nhân hóa',
-                        'Bảo hành 3 ngày',
-                    ],
+                    'warranty_label' => 'BH 3 ngày',
+                    'features' => ['Trái tim vô hạn, không quảng cáo, luyện tập lỗi sai'],
                     'price_1m' => 30000,
                     'price_12m' => 30000,
                     'stock' => 1,
@@ -811,7 +621,7 @@ class CategoryAndServiceSeeder extends Seeder
     }
 
     /**
-     * Default 3 plans for other services whose prices are not entered yet.
+     * Concise default 3 plans for services whose prices are not entered yet.
      *
      * @return list<array<string, mixed>>
      */
@@ -822,12 +632,10 @@ class CategoryAndServiceSeeder extends Seeder
                 'tier' => ServicePlan::TIER_BASIC,
                 'name' => 'Gói Basic',
                 'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'Bảo hành Full',
-                'description' => "Gói tiết kiệm chi phí cho nhu cầu sử dụng {$serviceName} cơ bản.",
+                'warranty_label' => 'BHF',
                 'features' => [
                     "Đầy đủ tính năng cơ bản của {$serviceName}",
-                    'Bàn giao nhanh qua Zalo trong ngày',
-                    'Bảo hành trọn thời gian đăng ký',
+                    'Nhận tài khoản nhanh qua Zalo trong ngày',
                 ],
                 'price_1m' => null,
                 'price_3m' => null,
@@ -838,13 +646,10 @@ class CategoryAndServiceSeeder extends Seeder
                 'tier' => ServicePlan::TIER_PRO,
                 'name' => 'Gói Pro',
                 'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'Bảo hành 1 đổi 1',
-                'description' => "Gói tiêu chuẩn ổn định, phù hợp làm việc hàng ngày với {$serviceName}.",
+                'warranty_label' => 'BH 1 đổi 1',
                 'features' => [
-                    "Sử dụng đầy đủ tính năng Pro của {$serviceName}",
+                    "Mở khóa toàn bộ tính năng Pro của {$serviceName}",
                     'Tài khoản riêng tư, hoạt động ổn định',
-                    'Hỗ trợ kỹ thuật ưu tiên qua Zalo',
-                    'Bảo hành 1 đổi 1 suốt thời hạn',
                 ],
                 'price_1m' => null,
                 'price_3m' => null,
@@ -855,13 +660,10 @@ class CategoryAndServiceSeeder extends Seeder
                 'tier' => ServicePlan::TIER_VIP,
                 'name' => 'Gói VIP',
                 'duration_label' => '1 / 3 / 12 tháng',
-                'warranty_label' => 'Bảo hành VIP',
-                'description' => "Gói cao cấp nhất của {$serviceName}, hạn mức tối đa hoặc nâng cấp chính chủ.",
+                'warranty_label' => 'BH VIP',
                 'features' => [
-                    "Toàn bộ quyền lợi cao cấp nhất của {$serviceName}",
-                    'Hỗ trợ nâng cấp chính chủ hoặc tài khoản riêng biệt',
-                    'Hạn mức sử dụng cao nhất, không lo gián đoạn',
-                    'Bảo hành VIP hỗ trợ 1-1 trực tiếp',
+                    "Hạn mức cao nhất hoặc nâng cấp chính chủ {$serviceName}",
+                    'Ưu tiên hỗ trợ kỹ thuật 1-1 trực tiếp',
                 ],
                 'price_1m' => null,
                 'price_3m' => null,
@@ -869,135 +671,5 @@ class CategoryAndServiceSeeder extends Seeder
                 'stock' => null,
             ],
         ];
-    }
-
-    /**
-     * Generate a clean, local SVG brand icon for each of the 65 applications (no external hotlinking).
-     */
-    protected function generateBrandSvg(string $slug, string $name): string
-    {
-        $brands = [
-            'adobe' => ['bg' => '#FA0F00', 'fg' => '#FFFFFF', 'label' => 'Ae', 'shape' => 'adobe'],
-            'antigravity' => ['bg' => '#111827', 'fg' => '#3B82F6', 'label' => 'A', 'shape' => 'triangle'],
-            'api-claude' => ['bg' => '#D97757', 'fg' => '#FFFFFF', 'label' => 'AI'],
-            'claude-official' => ['bg' => '#D97757', 'fg' => '#FFFFFF', 'label' => 'Cl'],
-            'api-codex' => ['bg' => '#10A37F', 'fg' => '#FFFFFF', 'label' => 'Cx'],
-            'chatgpt' => ['bg' => '#10A37F', 'fg' => '#FFFFFF', 'label' => 'GPT'],
-            'cursor' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Cu'],
-            'api-deepseek' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => 'DS'],
-            'api-gemini' => ['bg' => '#1D4ED8', 'fg' => '#FFFFFF', 'label' => 'Ge', 'shape' => 'star'],
-            'autodesk' => ['bg' => '#0696D7', 'fg' => '#FFFFFF', 'label' => 'AD'],
-            'canva' => ['bg' => '#00C4CC', 'fg' => '#FFFFFF', 'label' => 'Ca'],
-            'capcut' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'CC'],
-            'dreamina' => ['bg' => '#0EA5E9', 'fg' => '#FFFFFF', 'label' => 'Dr', 'shape' => 'star'],
-            'duolingo' => ['bg' => '#58CC02', 'fg' => '#FFFFFF', 'label' => 'Duo'],
-            'elevenlabs' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'II'],
-            'facebook' => ['bg' => '#1877F2', 'fg' => '#FFFFFF', 'label' => 'f'],
-            'figma' => ['bg' => '#F24E1E', 'fg' => '#FFFFFF', 'label' => 'Fi'],
-            'gamma' => ['bg' => '#1E40AF', 'fg' => '#FFFFFF', 'label' => 'G'],
-            'gmail' => ['bg' => '#EA4335', 'fg' => '#FFFFFF', 'label' => 'M'],
-            'gpm' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => 'GPM'],
-            'grok' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Gk'],
-            'heygen' => ['bg' => '#4F46E5', 'fg' => '#FFFFFF', 'label' => 'HG'],
-            'higgsfield' => ['bg' => '#65A30D', 'fg' => '#111827', 'label' => 'Hf'],
-            'kling' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Kl'],
-            'krea' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Kr'],
-            'locket' => ['bg' => '#F59E0B', 'fg' => '#111827', 'label' => 'Lk'],
-            'lovable' => ['bg' => '#E11D48', 'fg' => '#FFFFFF', 'label' => 'Lv'],
-            'manus' => ['bg' => '#374151', 'fg' => '#FFFFFF', 'label' => 'Mn'],
-            'mb-bank' => ['bg' => '#1D4ED8', 'fg' => '#FFFFFF', 'label' => 'MB'],
-            'meitu' => ['bg' => '#E11D48', 'fg' => '#FFFFFF', 'label' => 'MT'],
-            'microsoft-365' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => '365'],
-            'minimax' => ['bg' => '#DC2626', 'fg' => '#FFFFFF', 'label' => 'MM'],
-            'notion' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'N'],
-            'zoom' => ['bg' => '#2D8CFF', 'fg' => '#FFFFFF', 'label' => 'Zm'],
-            'openart' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'OA'],
-            'outlook' => ['bg' => '#0078D4', 'fg' => '#FFFFFF', 'label' => 'Ol'],
-            'perplexity' => ['bg' => '#0F766E', 'fg' => '#FFFFFF', 'label' => 'Px'],
-            'quizlet' => ['bg' => '#4255FF', 'fg' => '#FFFFFF', 'label' => 'Q'],
-            'qwen' => ['bg' => '#4F46E5', 'fg' => '#FFFFFF', 'label' => 'Qw'],
-            'runway' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'R'],
-            'spotify' => ['bg' => '#1DB954', 'fg' => '#FFFFFF', 'label' => 'Sp'],
-            'vpn-proxy' => ['bg' => '#0284C7', 'fg' => '#FFFFFF', 'label' => 'VPN'],
-            'wink' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Wk'],
-            'xingtu' => ['bg' => '#65A30D', 'fg' => '#FFFFFF', 'label' => 'XT'],
-            'youtube' => ['bg' => '#FF0000', 'fg' => '#FFFFFF', 'label' => 'YT', 'shape' => 'play'],
-            'muse-ai' => ['bg' => '#0284C7', 'fg' => '#FFFFFF', 'label' => 'M'],
-            'kiro' => ['bg' => '#7C3AED', 'fg' => '#FFFFFF', 'label' => 'Ki'],
-            'jetbrains' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'JB'],
-            'linkedin' => ['bg' => '#0A66C2', 'fg' => '#FFFFFF', 'label' => 'in'],
-            'google-one' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => 'G1'],
-            'netflix' => ['bg' => '#111827', 'fg' => '#E50914', 'label' => 'N'],
-            'replit' => ['bg' => '#F26207', 'fg' => '#FFFFFF', 'label' => 'Rp'],
-            'alight-motion' => ['bg' => '#111827', 'fg' => '#38BDF8', 'label' => 'AM'],
-            'wispr-flow' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'WF'],
-            'tool-veo3' => ['bg' => '#1E3A8A', 'fg' => '#FFFFFF', 'label' => 'V3'],
-            'google-flow-veo3-ultra' => ['bg' => '#1D4ED8', 'fg' => '#FFFFFF', 'label' => 'Veo'],
-            'amazon-prime' => ['bg' => '#00A8E1', 'fg' => '#FFFFFF', 'label' => 'Pr'],
-            'genspark' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'GS'],
-            'framer' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Fr'],
-            'leonardo-ai' => ['bg' => '#B45309', 'fg' => '#FFFFFF', 'label' => 'LA'],
-            'pippit-ai' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Pp'],
-            'picsart' => ['bg' => '#C026D3', 'fg' => '#FFFFFF', 'label' => 'Pa'],
-            'scribd' => ['bg' => '#0F766E', 'fg' => '#FFFFFF', 'label' => 'Sc'],
-            'seedance' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Sd'],
-            'freepik' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => 'Fp'],
-        ];
-
-        $meta = $brands[$slug] ?? [
-            'bg' => '#0068FF',
-            'fg' => '#FFFFFF',
-            'label' => mb_strtoupper(mb_substr($name, 0, 2, 'UTF-8'), 'UTF-8'),
-        ];
-
-        $bg = $meta['bg'];
-        $fg = $meta['fg'];
-        $label = htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8');
-        $shape = $meta['shape'] ?? 'text';
-
-        if ($shape === 'adobe') {
-            return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-    <rect width="120" height="120" rx="26" fill="{$bg}"/>
-    <path d="M71 26H94V94L71 26ZM49 26H26V94L49 26ZM60 51L75 94H61L55 77H44L60 51Z" fill="{$fg}"/>
-</svg>
-SVG;
-        }
-
-        if ($shape === 'play') {
-            return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-    <rect width="120" height="120" rx="26" fill="{$bg}"/>
-    <path d="M48 38L84 60L48 82V38Z" fill="{$fg}"/>
-</svg>
-SVG;
-        }
-
-        if ($shape === 'triangle') {
-            return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-    <rect width="120" height="120" rx="26" fill="{$bg}"/>
-    <path d="M60 26L92 90H75L60 56L45 90H28L60 26Z" fill="{$fg}"/>
-</svg>
-SVG;
-        }
-
-        if ($shape === 'star') {
-            return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-    <rect width="120" height="120" rx="26" fill="{$bg}"/>
-    <path d="M60 22C62 44 76 58 98 60C76 62 62 76 60 98C58 76 44 62 22 60C44 58 58 44 60 22Z" fill="{$fg}"/>
-</svg>
-SVG;
-        }
-
-        $fontSize = mb_strlen($label) >= 3 ? 34 : (mb_strlen($label) === 2 ? 42 : 52);
-
-        return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
-    <rect width="120" height="120" rx="26" fill="{$bg}"/>
-    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="{$fg}" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="{$fontSize}">{$label}</text>
-</svg>
-SVG;
     }
 }
