@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\ServicePlan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class ServicePlanBulkUpdateRequest extends FormRequest
 {
@@ -19,7 +21,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             return;
         }
 
-        foreach ($plans as $tier => $plan) {
+        foreach ($plans as $key => $plan) {
             if (! is_array($plan)) {
                 continue;
             }
@@ -27,14 +29,15 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             foreach (['price_1m', 'price_3m', 'price_12m'] as $priceKey) {
                 $raw = $plan[$priceKey] ?? null;
                 if ($raw === '' || $raw === null) {
-                    $plans[$tier][$priceKey] = null;
+                    $plans[$key][$priceKey] = null;
                 } else {
                     $cleaned = preg_replace('/[^0-9]/', '', (string) $raw);
-                    $plans[$tier][$priceKey] = $cleaned === '' ? null : (int) $cleaned;
+                    $plans[$key][$priceKey] = $cleaned === '' ? null : (int) $cleaned;
                 }
             }
 
-            $plans[$tier]['is_active'] = ! empty($plan['is_active']);
+            $plans[$key]['is_active'] = ! empty($plan['is_active']);
+            $plans[$key]['delete'] = ! empty($plan['delete']);
         }
 
         $this->merge(['plans' => $plans]);
@@ -47,13 +50,18 @@ class ServicePlanBulkUpdateRequest extends FormRequest
     {
         return [
             'plans' => ['required', 'array'],
+            'plans.*.id' => ['nullable', 'integer'],
+            'plans.*.tier' => ['nullable', 'string', Rule::in(array_keys(ServicePlan::TIERS))],
             'plans.*.name' => ['required', 'string', 'max:255'],
+            'plans.*.duration_label' => ['nullable', 'string', 'max:100'],
+            'plans.*.warranty_label' => ['nullable', 'string', 'max:100'],
             'plans.*.description' => ['nullable', 'string', 'max:500'],
             'plans.*.features_text' => ['nullable', 'string', 'max:3000'],
             'plans.*.price_1m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.price_3m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.price_12m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.is_active' => ['required', 'boolean'],
+            'plans.*.delete' => ['nullable', 'boolean'],
         ];
     }
 
@@ -64,7 +72,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
     {
         return [
             'plans.*.name.required' => 'Tên gói dịch vụ không được để trống.',
-            'plans.*.price_1m.integer' => 'Giá 1 tháng phải là số nguyên VNĐ.',
+            'plans.*.price_1m.integer' => 'Giá phải là số nguyên VNĐ.',
             'plans.*.price_3m.integer' => 'Giá 3 tháng phải là số nguyên VNĐ.',
             'plans.*.price_12m.integer' => 'Giá 12 tháng phải là số nguyên VNĐ.',
         ];

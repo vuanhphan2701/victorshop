@@ -3,10 +3,14 @@
 @php
     $siteName = $settings['site_name'] ?? 'VictorShop';
     $zaloPhone = $settings['zalo_phone'] ?? '0901809114';
-    $metaDesc = $service->short_description ?: "Mua gói dịch vụ và tài khoản {$service->name} (Basic, Pro, VIP) tại {$siteName}. Bảo hành trọn thời hạn, nhận tài khoản nhanh qua Zalo {$zaloPhone}.";
+    $metaDesc = $service->short_description ?: "Mua gói dịch vụ và tài khoản {$service->name} tại {$siteName}. Bảo hành trọn thời hạn, nhận tài khoản nhanh qua Zalo {$zaloPhone}.";
+
+    // Enable the 1 / 3 / 12 month switcher only when plans don't have fixed individual duration packages
+    // or when a plan actually has distinct 1m, 3m, 12m prices
+    $useDurationSwitcher = $plans->count() <= 3 && $plans->every(fn ($p) => ($p->price_1m !== null && $p->price_3m !== null) || ($p->price_1m === null && $p->price_3m === null && $p->price_12m === null));
 @endphp
 
-@section('title', $service->name . ' — Bảng giá gói Basic, Pro, VIP | ' . $siteName)
+@section('title', $service->name . ' — Bảng giá các gói dịch vụ | ' . $siteName)
 @section('meta_description', $metaDesc)
 @if($service->logo_url)
     @section('og_image', $service->logo_url)
@@ -82,53 +86,60 @@
             </div>
         </div>
 
-        <!-- Duration Switcher (1 / 3 / 12 months) -->
+        <!-- Section Header & Optional Duration Switcher -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
                 <h2 class="text-xl font-bold text-[#16202E]">
-                    Chọn gói & thời hạn đăng ký
+                    Danh sách các gói {{ $service->name }} ({{ $plans->count() }} gói)
                 </h2>
                 <p class="text-sm text-[#16202E]/70">
-                    Bấm chọn thời hạn 1 tháng, 3 tháng hoặc 12 tháng để xem mức giá tương ứng.
+                    @if($useDurationSwitcher)
+                        Chọn thời hạn 1 tháng, 3 tháng hoặc 12 tháng rồi bấm "Mua qua Zalo".
+                    @else
+                        Chọn đúng gói và thời hạn bạn cần rồi bấm "Mua qua Zalo" để nhận tài khoản.
+                    @endif
                 </p>
             </div>
 
-            <div class="inline-flex items-center bg-[#F5F7FA] p-1 rounded-[10px] border border-[#E3E8EF] self-start">
-                <button
-                    type="button"
-                    data-duration-select="1"
-                    aria-pressed="true"
-                    class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-[#0068FF] text-white border-[#0068FF]"
-                >
-                    1 tháng
-                </button>
-                <button
-                    type="button"
-                    data-duration-select="3"
-                    aria-pressed="false"
-                    class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
-                >
-                    3 tháng
-                </button>
-                <button
-                    type="button"
-                    data-duration-select="12"
-                    aria-pressed="false"
-                    class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
-                >
-                    12 tháng
-                </button>
-            </div>
+            @if($useDurationSwitcher)
+                <div class="inline-flex items-center bg-[#F5F7FA] p-1 rounded-[10px] border border-[#E3E8EF] self-start">
+                    <button
+                        type="button"
+                        data-duration-select="1"
+                        aria-pressed="true"
+                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-[#0068FF] text-white border-[#0068FF]"
+                    >
+                        1 tháng
+                    </button>
+                    <button
+                        type="button"
+                        data-duration-select="3"
+                        aria-pressed="false"
+                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
+                    >
+                        3 tháng
+                    </button>
+                    <button
+                        type="button"
+                        data-duration-select="12"
+                        aria-pressed="false"
+                        class="px-4 py-2 text-sm font-semibold rounded-[8px] border transition-colors cursor-pointer bg-white text-[#16202E] border-[#E3E8EF] ml-1"
+                    >
+                        12 tháng
+                    </button>
+                </div>
+            @endif
         </div>
 
-        <!-- Plans Grid (Basic / Pro / VIP) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-10">
+        <!-- Plans Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
             @foreach($plans as $plan)
                 <x-plan-card
                     :plan="$plan"
                     :service="$service"
                     :defaultDuration="1"
                     :zaloPhone="$zaloPhone"
+                    :useDurationSwitcher="$useDurationSwitcher"
                 />
             @endforeach
         </div>
@@ -153,7 +164,7 @@
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0068FF] mt-2 shrink-0"></span>
-                        <span>Bảo hành 1 đổi 1 trọn thời gian gói bạn chọn (1, 3 hoặc 12 tháng).</span>
+                        <span>Bảo hành rõ ràng theo đúng chính sách ghi trên từng gói (BHF / BH theo ngày).</span>
                     </li>
                     <li class="flex items-start gap-2.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-[#0068FF] mt-2 shrink-0"></span>

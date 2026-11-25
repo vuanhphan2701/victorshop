@@ -49,7 +49,7 @@ class ServiceController extends Controller
                 'sort_order' => (int) Service::query()->max('sort_order') + 1,
             ]),
             'categories' => $categories,
-            'plansByTier' => collect(),
+            'plans' => collect(),
         ]);
     }
 
@@ -68,7 +68,7 @@ class ServiceController extends Controller
 
         return redirect()
             ->route('admin.services.edit', $service)
-            ->with('status', 'Đã tạo dịch vụ mới. Bạn có thể cập nhật giá các gói Basic / Pro / VIP ngay bên dưới.');
+            ->with('status', 'Đã tạo dịch vụ mới. Bạn có thể cập nhật giá các gói ngay bên dưới.');
     }
 
     public function edit(Service $service): View
@@ -77,12 +77,11 @@ class ServiceController extends Controller
         $service->load('plans');
 
         $categories = Category::query()->ordered()->get();
-        $plansByTier = $service->plans->keyBy('tier');
 
         return view('admin.services.form', [
             'service' => $service,
             'categories' => $categories,
-            'plansByTier' => $plansByTier,
+            'plans' => $service->plans,
         ]);
     }
 
@@ -111,45 +110,75 @@ class ServiceController extends Controller
     }
 
     /**
-     * Quick update for Basic / Pro / VIP plans right inside the service edit page.
+     * Quick update for all plans of a service (supports both tier-keyed arrays and multiple custom plans).
      */
     public function updatePlans(ServicePlanBulkUpdateRequest $request, Service $service): RedirectResponse
     {
         $plansInput = $request->validated('plans');
-        $sortMap = [
-            ServicePlan::TIER_BASIC => 1,
-            ServicePlan::TIER_PRO => 2,
-            ServicePlan::TIER_VIP => 3,
-        ];
+        $sortOrder = 1;
 
-        foreach ($sortMap as $tier => $sortOrder) {
-            if (! isset($plansInput[$tier])) {
+        foreach ($plansInput as $key => $item) {
+            $planId = isset($item['id']) ? (int) $item['id'] : null;
+
+            if (! empty($item['delete']) && $planId) {
+                ServicePlan::query()
+                    ->where('service_id', $service->id)
+                    ->where('id', $planId)
+                    ->delete();
+
                 continue;
             }
 
-            $item = $plansInput[$tier];
             $featuresText = (string) ($item['features_text'] ?? '');
             $features = array_values(array_filter(
                 array_map('trim', preg_split('/\r\n|\r|\n/', $featuresText) ?: []),
                 fn (string $line) => $line !== ''
             ));
 
-            ServicePlan::query()->updateOrCreate(
-                [
-                    'service_id' => $service->id,
-                    'tier' => $tier,
-                ],
-                [
-                    'name' => $item['name'],
-                    'description' => $item['description'] ?? null,
-                    'features' => $features,
-                    'price_1m' => $item['price_1m'],
-                    'price_3m' => $item['price_3m'],
-                    'price_12m' => $item['price_12m'],
-                    'is_active' => (bool) $item['is_active'],
-                    'sort_order' => $sortOrder,
-                ]
-            );
+            $tier = $item['tier'] ?? (in_array($key, [ServicePlan::TIER_BASIC, ServicePlan::TIER_PRO, ServicePlan::TIER_VIP], true) ? $key : ServicePlan::TIER_PRO);
+
+            $attributes = [
+                'service_id' => $service->id,
+                'tier' => $tier,
+                'name' => $item['name'],
+                'duration_label' => $item['duration_label'] ?? null,
+                'warranty_label' => $item['warranty_label'] ?? null,
+                'description' => $item['description'] ?? null,
+                'features' => $features,
+                'price_1m' => $item['price_1m'],
+                'price_3m' => $item['price_3m'] ?? null,
+                'price_12m' => $item['price_12m'] ?? null,
+                'is_active' => (bool) $item['is_active'],
+                'sort_order' => $sortOrder++,
+            ];
+
+            if ($planId) {
+                $existing = ServicePlan::query()
+                    ->where('service_id', $service->id)
+                    ->where('id', $planId)
+                    ->first();
+
+                if ($existing) {
+                    $existing->update($attributes);
+
+                    continue;
+                }
+            }
+
+            // Backward-compatible lookup by (service_id, tier) when key is basic/pro/vip and no id passed
+            if (in_array($key, [ServicePlan::TIER_BASIC, ServicePlan::TIER_PRO, ServicePlan::TIER_VIP], true) && ! $planId) {
+                ServicePlan::query()->updateOrCreate(
+                    [
+                        'service_id' => $service->id,
+                        'tier' => $key,
+                    ],
+                    $attributes
+                );
+
+                continue;
+            }
+
+            ServicePlan::query()->create($attributes);
         }
 
         CatalogCacheService::flushAll();
@@ -171,6 +200,10 @@ class ServiceController extends Controller
 
     protected function ensureDefaultPlansExist(Service $service): void
     {
+        if ($service->plans()->exists()) {
+            return;
+        }
+
         $defaults = [
             ServicePlan::TIER_BASIC => ['name' => 'Gói Basic', 'sort_order' => 1],
             ServicePlan::TIER_PRO => ['name' => 'Gói Pro', 'sort_order' => 2],
@@ -178,25 +211,23 @@ class ServiceController extends Controller
         ];
 
         foreach ($defaults as $tier => $meta) {
-            ServicePlan::query()->firstOrCreate(
-                [
-                    'service_id' => $service->id,
-                    'tier' => $tier,
+            ServicePlan::query()->create([
+                'service_id' => $service->id,
+                'tier' => $tier,
+                'name' => $meta['name'],
+                'duration_label' => '1 / 3 / 12 tháng',
+                'warranty_label' => 'Bảo hành Full',
+                'description' => "Gói {$meta['name']} cho {$service->name}",
+                'features' => [
+                    "Sử dụng {$service->name} ổn định",
+                    'Bảo hành trọn thời hạn đăng ký',
                 ],
-                [
-                    'name' => $meta['name'],
-                    'description' => "Gói {$meta['name']} cho {$service->name}",
-                    'features' => [
-                        "Sử dụng {$service->name} ổn định",
-                        'Bảo hành trọn thời hạn đăng ký',
-                    ],
-                    'price_1m' => null,
-                    'price_3m' => null,
-                    'price_12m' => null,
-                    'is_active' => true,
-                    'sort_order' => $meta['sort_order'],
-                ]
-            );
+                'price_1m' => null,
+                'price_3m' => null,
+                'price_12m' => null,
+                'is_active' => true,
+                'sort_order' => $meta['sort_order'],
+            ]);
         }
     }
 }

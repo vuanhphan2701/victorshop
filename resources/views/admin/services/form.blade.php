@@ -85,7 +85,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <label for="badge" class="block text-sm font-medium text-[#16202E] mb-1">Nhãn nổi bật (vd: Phổ biến, Hot)</label>
+                    <label for="badge" class="block text-sm font-medium text-[#16202E] mb-1">Nhãn nổi bật (vd: Sẵn hàng, Phổ biến)</label>
                     <input
                         id="badge"
                         type="text"
@@ -108,7 +108,7 @@
                 </div>
 
                 <div>
-                    <label for="logo" class="block text-sm font-medium text-[#16202E] mb-1">Upload Logo (JPG, PNG, WEBP, SVG <= 2MB)</label>
+                    <label for="logo" class="block text-sm font-medium text-[#16202E] mb-1">Upload Logo mới (JPG, PNG, WEBP, SVG <= 2MB)</label>
                     <input
                         id="logo"
                         type="file"
@@ -121,7 +121,7 @@
                             <img src="{{ $service->logo_url }}" alt="Logo" class="w-10 h-10 rounded-[8px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1">
                             <label class="inline-flex items-center gap-1.5 text-xs text-red-600 cursor-pointer">
                                 <input type="checkbox" name="remove_logo" value="1">
-                                <span>Xóa logo hiện tại (dùng chữ cái đầu)</span>
+                                <span>Xóa logo hiện tại</span>
                             </label>
                         </div>
                     @endif
@@ -180,7 +180,7 @@
             </div>
         </form>
 
-        <!-- 2. Quick Pricing Editor for Basic / Pro / VIP (Only when editing an existing service) -->
+        <!-- 2. Quick Pricing Editor for all packages of this service -->
         @if($isEdit)
             <form
                 action="{{ route('admin.services.plans.update', $service) }}"
@@ -193,10 +193,10 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E3E8EF]">
                     <div>
                         <h2 class="text-lg font-bold text-[#16202E]">
-                            2. Bảng giá nhanh các gói (Basic / Pro / VIP)
+                            2. Danh sách các gói & Bảng giá ({{ $plans->count() }} gói)
                         </h2>
                         <p class="text-xs text-[#16202E]/70">
-                            Nhập giá bằng số VNĐ (vd: 99000). Nếu để trống ô giá, ngoài trang khách sẽ tự động hiển thị <strong>"Liên hệ"</strong>.
+                            Nhập giá chính vào ô <strong>Giá bán / 1 tháng (VNĐ)</strong>. Nếu để trống ô giá, ngoài trang khách sẽ tự động hiển thị <strong>"Liên hệ"</strong>.
                         </p>
                     </div>
                     <button type="submit" class="h-10 px-5 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer self-start">
@@ -204,61 +204,100 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                    @foreach(\App\Models\ServicePlan::TIERS as $tierKey => $tierLabel)
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    @foreach($plans as $idx => $plan)
                         @php
-                            /** @var \App\Models\ServicePlan|null $plan */
-                            $plan = $plansByTier->get($tierKey);
-                            $featuresLines = is_array($plan?->features) ? implode("\n", $plan->features) : '';
+                            $featuresLines = is_array($plan->features) ? implode("\n", $plan->features) : '';
                         @endphp
                         <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold uppercase tracking-wider text-[#0068FF]">
-                                    {{ $tierLabel }}
-                                </span>
-                                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#16202E] cursor-pointer">
-                                    <input
-                                        type="checkbox"
-                                        name="plans[{{ $tierKey }}][is_active]"
-                                        value="1"
-                                        {{ old("plans.{$tierKey}.is_active", $plan?->is_active ?? true) ? 'checked' : '' }}
-                                    >
-                                    <span>Hiển thị gói</span>
-                                </label>
+                            <input type="hidden" name="plans[{{ $idx }}][id]" value="{{ $plan->id }}">
+
+                            <div class="flex items-center justify-between gap-2">
+                                <select
+                                    name="plans[{{ $idx }}][tier]"
+                                    class="h-8 px-2 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]"
+                                >
+                                    @foreach(\App\Models\ServicePlan::TIERS as $tierKey => $tierLabel)
+                                        <option value="{{ $tierKey }}" {{ $plan->tier === $tierKey ? 'selected' : '' }}>
+                                            {{ $tierLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                <div class="flex items-center gap-3">
+                                    <label class="inline-flex items-center gap-1 text-xs font-medium text-[#16202E] cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            name="plans[{{ $idx }}][is_active]"
+                                            value="1"
+                                            {{ $plan->is_active ? 'checked' : '' }}
+                                        >
+                                        <span>Hiện</span>
+                                    </label>
+                                    @if($plans->count() > 1)
+                                        <label class="inline-flex items-center gap-1 text-xs font-medium text-red-600 cursor-pointer">
+                                            <input type="checkbox" name="plans[{{ $idx }}][delete]" value="1">
+                                            <span>Xóa</span>
+                                        </label>
+                                    @endif
+                                </div>
                             </div>
 
                             <div>
-                                <label class="block text-xs font-medium text-[#16202E] mb-1">Tên hiển thị gói *</label>
+                                <label class="block text-xs font-medium text-[#16202E] mb-1">Tên gói dịch vụ *</label>
                                 <input
                                     type="text"
-                                    name="plans[{{ $tierKey }}][name]"
-                                    value="{{ old("plans.{$tierKey}.name", $plan?->name ?? 'Gói ' . ucfirst($tierKey)) }}"
+                                    name="plans[{{ $idx }}][name]"
+                                    value="{{ $plan->name }}"
                                     required
-                                    class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                    class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold"
                                 >
                             </div>
 
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn thời hạn</label>
+                                    <input
+                                        type="text"
+                                        name="plans[{{ $idx }}][duration_label]"
+                                        value="{{ $plan->duration_label }}"
+                                        placeholder="VD: 1 tháng, 1 năm"
+                                        class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                    >
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Nhãn bảo hành</label>
+                                    <input
+                                        type="text"
+                                        name="plans[{{ $idx }}][warranty_label]"
+                                        value="{{ $plan->warranty_label }}"
+                                        placeholder="VD: Bảo hành Full"
+                                        class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                    >
+                                </div>
+                            </div>
+
                             <div>
-                                <label class="block text-xs font-medium text-[#16202E] mb-1">Mô tả ngắn gói</label>
+                                <label class="block text-xs font-medium text-[#16202E] mb-1">Mô tả ngắn</label>
                                 <input
                                     type="text"
-                                    name="plans[{{ $tierKey }}][description]"
-                                    value="{{ old("plans.{$tierKey}.description", $plan?->description) }}"
-                                    class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                    name="plans[{{ $idx }}][description]"
+                                    value="{{ $plan->description }}"
+                                    class="w-full h-9 px-3 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                 >
                             </div>
 
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
-                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 1 tháng</label>
+                                    <label class="block text-xs font-medium text-[#16202E] mb-1">Giá gói / 1T</label>
                                     <input
                                         type="number"
                                         min="0"
                                         step="1000"
-                                        name="plans[{{ $tierKey }}][price_1m]"
-                                        value="{{ old("plans.{$tierKey}.price_1m", $plan?->price_1m) }}"
+                                        name="plans[{{ $idx }}][price_1m]"
+                                        value="{{ $plan->price_1m }}"
                                         placeholder="Liên hệ"
-                                        class="w-full h-9 px-2.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
                                     >
                                 </div>
 
@@ -268,10 +307,10 @@
                                         type="number"
                                         min="0"
                                         step="1000"
-                                        name="plans[{{ $tierKey }}][price_3m]"
-                                        value="{{ old("plans.{$tierKey}.price_3m", $plan?->price_3m) }}"
+                                        name="plans[{{ $idx }}][price_3m]"
+                                        value="{{ $plan->price_3m }}"
                                         placeholder="Liên hệ"
-                                        class="w-full h-9 px-2.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                     >
                                 </div>
 
@@ -281,10 +320,10 @@
                                         type="number"
                                         min="0"
                                         step="1000"
-                                        name="plans[{{ $tierKey }}][price_12m]"
-                                        value="{{ old("plans.{$tierKey}.price_12m", $plan?->price_12m) }}"
+                                        name="plans[{{ $idx }}][price_12m]"
+                                        value="{{ $plan->price_12m }}"
                                         placeholder="Liên hệ"
-                                        class="w-full h-9 px-2.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
+                                        class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                                     >
                                 </div>
                             </div>
@@ -292,10 +331,10 @@
                             <div>
                                 <label class="block text-xs font-medium text-[#16202E] mb-1">Quyền lợi gói (mỗi dòng 1 ý)</label>
                                 <textarea
-                                    name="plans[{{ $tierKey }}][features_text]"
-                                    rows="4"
+                                    name="plans[{{ $idx }}][features_text]"
+                                    rows="3"
                                     class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
-                                >{{ old("plans.{$tierKey}.features_text", $featuresLines) }}</textarea>
+                                >{{ $featuresLines }}</textarea>
                             </div>
                         </div>
                     @endforeach

@@ -75,10 +75,17 @@ class ZaloLeadService
      */
     public function buildMessage(?Service $service, ?ServicePlan $plan, ?int $duration, ?int $priceAtClick): string
     {
-        if ($service && $plan && $duration && $priceAtClick !== null && $priceAtClick > 0) {
+        if ($service && $plan && $priceAtClick !== null && $priceAtClick > 0) {
             $formattedPrice = ServicePlan::formatVnd($priceAtClick);
 
-            return "Chào VictorShop, mình muốn mua {$service->name} gói {$plan->name} {$duration} tháng, giá {$formattedPrice}.";
+            // If plan has a specific duration_label (e.g. "7 ngày", "1 năm") and doesn't use the 1/3/12 switcher
+            if (! empty($plan->duration_label) && ! $plan->hasMultipleDurations()) {
+                return "Chào VictorShop, mình muốn mua {$service->name} gói {$plan->name} ({$plan->duration_label}), giá {$formattedPrice}.";
+            }
+
+            $months = $duration ?: 1;
+
+            return "Chào VictorShop, mình muốn mua {$service->name} gói {$plan->name} {$months} tháng, giá {$formattedPrice}.";
         }
 
         if ($service) {

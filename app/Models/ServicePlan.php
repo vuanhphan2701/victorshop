@@ -28,6 +28,8 @@ class ServicePlan extends Model
         'service_id',
         'tier',
         'name',
+        'duration_label',
+        'warranty_label',
         'description',
         'features',
         'price_1m',
@@ -75,14 +77,50 @@ class ServicePlan extends Model
         return $query->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
     }
 
-    public function getPriceForDuration(int $months): ?int
+    /**
+     * Check if this plan supports multi-duration switching (has 3m or 12m price distinct from 1m).
+     */
+    public function hasMultipleDurations(): bool
     {
-        return match ($months) {
-            1 => $this->price_1m,
-            3 => $this->price_3m,
-            12 => $this->price_12m,
-            default => null,
-        };
+        return ($this->price_3m !== null && $this->price_3m > 0)
+            || ($this->price_12m !== null && $this->price_12m > 0);
+    }
+
+    /**
+     * Get the primary price of the plan (falls back across 1m, 3m, 12m).
+     */
+    public function getPrimaryPriceAttribute(): ?int
+    {
+        foreach ([$this->price_1m, $this->price_3m, $this->price_12m] as $price) {
+            if ($price !== null && $price > 0) {
+                return (int) $price;
+            }
+        }
+
+        return null;
+    }
+
+    public function getFormattedPrimaryPriceAttribute(): string
+    {
+        return self::formatVnd($this->primary_price);
+    }
+
+    public function getPriceForDuration(?int $months = null): ?int
+    {
+        if ($months !== null) {
+            $matched = match ($months) {
+                1 => $this->price_1m,
+                3 => $this->price_3m,
+                12 => $this->price_12m,
+                default => null,
+            };
+
+            if ($matched !== null && $matched > 0) {
+                return (int) $matched;
+            }
+        }
+
+        return $this->primary_price;
     }
 
     public static function formatVnd(?int $price): string
@@ -109,7 +147,7 @@ class ServicePlan extends Model
         return self::formatVnd($this->price_12m);
     }
 
-    public function getFormattedPriceForDuration(int $months): string
+    public function getFormattedPriceForDuration(?int $months = null): string
     {
         return self::formatVnd($this->getPriceForDuration($months));
     }
