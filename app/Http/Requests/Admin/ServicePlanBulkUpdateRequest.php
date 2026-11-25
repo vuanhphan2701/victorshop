@@ -62,7 +62,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             'plans.*.id' => ['nullable', 'integer'],
             'plans.*.tier' => ['nullable', 'string', Rule::in(array_keys(ServicePlan::TIERS))],
             'plans.*.name' => ['required', 'string', 'max:255'],
-            'plans.*.image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'plans.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'plans.*.remove_image' => ['nullable', 'boolean'],
             'plans.*.duration_label' => ['nullable', 'string', 'max:100'],
             'plans.*.warranty_label' => ['nullable', 'string', 'max:100'],
@@ -84,7 +84,8 @@ class ServicePlanBulkUpdateRequest extends FormRequest
     {
         return [
             'plans.*.name.required' => 'Tên gói dịch vụ không được để trống.',
-            'plans.*.image.mimes' => 'Ảnh gói chỉ chấp nhận định dạng JPG, PNG, WEBP hoặc SVG.',
+            'plans.*.image.image' => 'Ảnh gói phải là file hình ảnh hợp lệ (JPG, PNG, WEBP).',
+            'plans.*.image.mimes' => 'Ảnh gói chỉ chấp nhận định dạng an toàn JPG, PNG hoặc WEBP.',
             'plans.*.image.max' => 'Dung lượng ảnh gói tối đa là 2MB.',
             'plans.*.price_1m.integer' => 'Giá phải là số nguyên VNĐ.',
             'plans.*.price_3m.integer' => 'Giá 3 tháng phải là số nguyên VNĐ.',

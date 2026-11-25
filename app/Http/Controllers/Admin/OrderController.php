@@ -106,7 +106,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Export filtered orders to a UTF-8 BOM CSV file.
+     * Export filtered orders to a UTF-8 BOM CSV file (protected against CSV Formula Injection).
      */
     public function exportCsv(Request $request): StreamedResponse
     {
@@ -139,15 +139,15 @@ class OrderController extends Controller
 
             foreach ($orders as $order) {
                 fputcsv($handle, [
-                    $order->code,
-                    $order->customer_name,
-                    $order->customer_zalo,
-                    $order->service?->name ?? '',
-                    $order->servicePlan?->name ?? '',
+                    $this->sanitizeCsvCell($order->code),
+                    $this->sanitizeCsvCell($order->customer_name),
+                    $this->sanitizeCsvCell($order->customer_zalo),
+                    $this->sanitizeCsvCell($order->service?->name ?? ''),
+                    $this->sanitizeCsvCell($order->servicePlan?->name ?? ''),
                     $order->duration_months,
                     $order->price,
-                    $order->status_label,
-                    $order->note,
+                    $this->sanitizeCsvCell($order->status_label),
+                    $this->sanitizeCsvCell($order->note),
                     $order->created_at?->format('Y-m-d H:i:s'),
                     $order->paid_at?->format('Y-m-d H:i:s'),
                     $order->delivered_at?->format('Y-m-d H:i:s'),
@@ -158,6 +158,23 @@ class OrderController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    /**
+     * Prevent CSV Formula Injection when opening exported files in Excel / LibreOffice.
+     */
+    protected function sanitizeCsvCell(?string $value): string
+    {
+        $str = (string) $value;
+        if ($str === '') {
+            return '';
+        }
+
+        if (preg_match('/^[=\-+@\t\r]/', $str) === 1) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 
     protected function buildFilteredQuery(Request $request): Builder

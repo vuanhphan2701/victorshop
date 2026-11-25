@@ -108,12 +108,12 @@
                 </div>
 
                 <div>
-                    <label for="logo" class="block text-sm font-medium text-[#16202E] mb-1">Upload Logo dịch vụ (JPG, PNG, WEBP, SVG <= 2MB)</label>
+                    <label for="logo" class="block text-sm font-medium text-[#16202E] mb-1">Upload Logo dịch vụ (JPG, PNG, WEBP <= 2MB)</label>
                     <input
                         id="logo"
                         type="file"
                         name="logo"
-                        accept=".jpg,.jpeg,.png,.webp,.svg"
+                        accept=".jpg,.jpeg,.png,.webp"
                         class="w-full text-xs text-[#16202E] file:mr-3 file:py-2 file:px-3 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-semibold file:bg-[#F5F7FA] file:text-[#16202E] hover:file:border-[#0068FF]"
                     >
                     @if($isEdit && $service->logo_url)
@@ -279,7 +279,7 @@
                                     <input
                                         type="file"
                                         name="plans[{{ $idx }}][image]"
-                                        accept=".jpg,.jpeg,.png,.webp,.svg"
+                                        accept=".jpg,.jpeg,.png,.webp"
                                         class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]"
                                     >
                                 </div>

@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-2.5">
                     <label class="block text-xs font-medium text-[#16202E] mb-1.5">Ảnh riêng của gói (tùy chọn)</label>
-                    <input type="file" name="plans[${nextIndex}][image]" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]">
+                    <input type="file" name="plans[${nextIndex}][image]" accept=".jpg,.jpeg,.png,.webp" class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]">
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">

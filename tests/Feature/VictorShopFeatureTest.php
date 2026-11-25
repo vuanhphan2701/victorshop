@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Lead;
+use App\Models\Order;
 use App\Models\Service;
 use App\Models\ServicePlan;
 use App\Models\Setting;
@@ -25,6 +26,8 @@ class VictorShopFeatureTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertSee('VictorShop');
         $response->assertSee('ChatGPT');
         $response->assertSee('Antigravity');
@@ -256,7 +259,7 @@ class VictorShopFeatureTest extends TestCase
             'is_active' => true,
         ]);
 
-        // 1. Create service with logo
+        // 1. Create service with raster PNG logo
         $createResponse = $this->actingAs($admin)->post('/quan-tri/services', [
             'category_id' => $category->id,
             'name' => 'Canva Pro Team',
@@ -267,7 +270,7 @@ class VictorShopFeatureTest extends TestCase
             'sort_order' => 1,
             'is_active' => '1',
             'is_featured' => '1',
-            'logo' => UploadedFile::fake()->create('canva.svg', 10, 'image/svg+xml'),
+            'logo' => UploadedFile::fake()->image('canva.png', 120, 120),
         ]);
 
         $service = Service::query()->where('slug', 'canva-pro-team')->firstOrFail();
@@ -279,7 +282,7 @@ class VictorShopFeatureTest extends TestCase
         $existingPlans = $service->plans()->ordered()->get();
         $this->assertCount(3, $existingPlans);
 
-        // 2. Quick update plans: upload custom image for plan 0, set stock=79, add a 4th dynamic plan with stock=null (∞)
+        // 2. Quick update plans: upload custom PNG image for plan 0, set stock=79, add a 4th dynamic plan with stock=null (∞)
         $planUpdateResponse = $this->actingAs($admin)->put(route('admin.services.plans.update', $service), [
             'plans' => [
                 0 => [
@@ -295,7 +298,7 @@ class VictorShopFeatureTest extends TestCase
                     'price_12m' => '',
                     'stock' => '79',
                     'is_active' => '1',
-                    'image' => UploadedFile::fake()->create('canva-plan-basic.svg', 12, 'image/svg+xml'),
+                    'image' => UploadedFile::fake()->image('canva-plan-basic.png', 100, 100),
                 ],
                 1 => [
                     'id' => $existingPlans[1]->id,
@@ -375,5 +378,63 @@ class VictorShopFeatureTest extends TestCase
             ->assertRedirect(route('admin.services.index'));
 
         $this->assertSoftDeleted('services', ['id' => $service->id]);
+    }
+
+    public function test_security_rejects_svg_upload_mismatched_order_plan_and_neutralizes_csv_formula_injection(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->admin()->create();
+
+        $category = Category::query()->create([
+            'name' => 'Bảo mật',
+            'slug' => 'bao-mat',
+            'is_active' => true,
+        ]);
+
+        // 1. Uploading SVG file with embedded script must be rejected by image validation
+        $svgUploadResponse = $this->actingAs($admin)->post('/quan-tri/services', [
+            'category_id' => $category->id,
+            'name' => 'Test SVG Block',
+            'sort_order' => 1,
+            'is_active' => '1',
+            'is_featured' => '0',
+            'logo' => UploadedFile::fake()->create('xss.svg', 5, 'image/svg+xml'),
+        ]);
+        $svgUploadResponse->assertSessionHasErrors('logo');
+
+        // 2. Order creation must reject a service_plan_id that belongs to another service
+        $serviceA = Service::query()->create(['category_id' => $category->id, 'name' => 'Service A', 'slug' => 'service-a']);
+        $serviceB = Service::query()->create(['category_id' => $category->id, 'name' => 'Service B', 'slug' => 'service-b']);
+        $planOfB = ServicePlan::query()->create(['service_id' => $serviceB->id, 'tier' => 'pro', 'name' => 'Plan B']);
+
+        $mismatchedOrderResponse = $this->actingAs($admin)->post('/quan-tri/orders', [
+            'customer_name' => 'Nguyen Van A',
+            'customer_zalo' => '0901809114',
+            'service_id' => $serviceA->id,
+            'service_plan_id' => $planOfB->id,
+            'duration_months' => 1,
+            'price' => 100000,
+            'status' => Order::STATUS_NEW,
+        ]);
+        $mismatchedOrderResponse->assertSessionHasErrors('service_plan_id');
+
+        // 3. CSV export must neutralize Excel formula injection (e.g. =CMD|' /C calc'!A0)
+        Order::query()->create([
+            'customer_name' => '=CMD|"/C calc"!A0',
+            'customer_zalo' => '+84901809114',
+            'service_id' => $serviceA->id,
+            'duration_months' => 1,
+            'price' => 99000,
+            'status' => Order::STATUS_NEW,
+            'note' => '@SUM(1+1)',
+        ]);
+
+        $csvResponse = $this->actingAs($admin)->get('/quan-tri/orders/export-csv');
+        $csvResponse->assertStatus(200);
+        $csvContent = $csvResponse->streamedContent();
+
+        $this->assertStringContainsString("'=CMD|", $csvContent);
+        $this->assertStringContainsString("'+84901809114", $csvContent);
+        $this->assertStringContainsString("'@SUM(1+1)", $csvContent);
     }
 }

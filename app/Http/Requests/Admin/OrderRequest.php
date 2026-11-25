@@ -31,6 +31,7 @@ class OrderRequest extends FormRequest
     public function rules(): array
     {
         $orderId = $this->route('order')?->id ?? $this->route('order');
+        $serviceId = $this->integer('service_id');
 
         return [
             'code' => [
@@ -42,7 +43,11 @@ class OrderRequest extends FormRequest
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_zalo' => ['required', 'string', 'max:50'],
             'service_id' => ['required', 'integer', 'exists:services,id'],
-            'service_plan_id' => ['nullable', 'integer', 'exists:service_plans,id'],
+            'service_plan_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('service_plans', 'id')->where(fn ($query) => $query->where('service_id', $serviceId)),
+            ],
             'duration_months' => ['required', 'integer', Rule::in([1, 3, 12])],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
@@ -60,6 +65,7 @@ class OrderRequest extends FormRequest
             'customer_zalo.required' => 'Vui lòng nhập số Zalo của khách hàng.',
             'service_id.required' => 'Vui lòng chọn dịch vụ.',
             'service_id.exists' => 'Dịch vụ không tồn tại.',
+            'service_plan_id.exists' => 'Gói dịch vụ không thuộc dịch vụ đã chọn.',
             'duration_months.in' => 'Thời hạn đơn hàng phải là 1, 3 hoặc 12 tháng.',
             'price.required' => 'Vui lòng nhập giá trị đơn hàng.',
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',

@@ -44,7 +44,7 @@ class ServiceRequest extends FormRequest
                 'max:255',
                 Rule::unique('services', 'slug')->ignore($serviceId),
             ],
-            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'logo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_logo' => ['nullable', 'boolean'],
             'short_description' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string', 'max:10000'],
@@ -66,7 +66,8 @@ class ServiceRequest extends FormRequest
             'name.required' => 'Vui lòng nhập tên dịch vụ.',
             'slug.required' => 'Đường dẫn (slug) không được để trống.',
             'slug.unique' => 'Đường dẫn (slug) này đã được sử dụng cho dịch vụ khác.',
-            'logo.mimes' => 'Logo chỉ chấp nhận định dạng JPG, PNG, WEBP hoặc SVG.',
+            'logo.image' => 'File tải lên phải là hình ảnh hợp lệ (JPG, PNG, WEBP).',
+            'logo.mimes' => 'Logo chỉ chấp nhận định dạng ảnh an toàn JPG, PNG hoặc WEBP.',
             'logo.max' => 'Dung lượng file logo tối đa là 2MB.',
         ];
     }
