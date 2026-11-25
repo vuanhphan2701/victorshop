@@ -5,7 +5,7 @@
     $metaTitle = trim($__env->yieldContent('title')) ?: ($siteName . ' — Tài khoản & Phần mềm bản quyền giá tốt');
     $metaDescription = trim($__env->yieldContent('meta_description')) ?: \App\Models\Setting::getValue('hero_subtitle', 'Cung cấp các gói dịch vụ và tài khoản số bản quyền, bảo hành uy tín, nhận tài khoản nhanh trong ngày qua Zalo.');
     $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
-    $ogImage = trim($__env->yieldContent('og_image')) ?: asset('favicon.ico');
+    $ogImage = trim($__env->yieldContent('og_image')) ?: asset('logo.png');
 @endphp
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,6 +17,8 @@
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
 
     <!-- Open Graph / SEO -->
     <meta property="og:locale" content="vi_VN">

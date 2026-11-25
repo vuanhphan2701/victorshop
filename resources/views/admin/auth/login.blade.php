@@ -6,6 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
     <title>Đăng nhập Quản trị — VictorShop</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,9 +19,11 @@
     <div class="w-full max-w-md bg-white border border-[#E3E8EF] rounded-[12px] p-6 sm:p-8">
         <div class="mb-6 text-center">
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-bold text-xl text-[#16202E]">
-                <span class="w-8 h-8 rounded-[8px] bg-[#0068FF] text-white inline-flex items-center justify-center text-base font-bold">
-                    V
-                </span>
+                <img
+                    src="{{ asset('logo.png') }}"
+                    alt="VictorShop"
+                    class="w-10 h-10 rounded-[10px] object-cover border border-[#E3E8EF] shrink-0"
+                >
                 <span>VictorShop</span>
             </a>
             <h1 class="text-lg font-bold text-[#16202E] mt-3">

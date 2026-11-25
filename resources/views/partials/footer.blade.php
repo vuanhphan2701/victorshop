@@ -4,9 +4,11 @@
             <!-- Brand Info -->
             <div>
                 <div class="inline-flex items-center gap-2.5 text-[#16202E] font-bold text-lg mb-3">
-                    <span class="w-7 h-7 rounded-[8px] bg-[#0068FF] text-white inline-flex items-center justify-center font-bold text-sm">
-                        V
-                    </span>
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="{{ $siteName ?? 'VictorShop' }}"
+                        class="w-8 h-8 rounded-[8px] object-cover border border-[#E3E8EF] shrink-0"
+                    >
                     <span>{{ $siteName ?? 'VictorShop' }}</span>
                 </div>
                 <p class="text-sm text-[#16202E]/80 leading-relaxed">

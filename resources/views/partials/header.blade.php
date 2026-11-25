@@ -3,9 +3,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
             <!-- Brand Logo -->
             <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-[#16202E] font-bold text-xl tracking-tight">
-                <span class="w-8 h-8 rounded-[8px] bg-[#0068FF] text-white inline-flex items-center justify-center font-bold text-base">
-                    V
-                </span>
+                <img
+                    src="{{ asset('logo.png') }}"
+                    alt="{{ $siteName ?? 'VictorShop' }}"
+                    class="w-9 h-9 rounded-[8px] object-cover border border-[#E3E8EF] shrink-0"
+                >
                 <span>{{ $siteName ?? 'VictorShop' }}</span>
             </a>
 

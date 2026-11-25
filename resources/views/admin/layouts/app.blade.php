@@ -7,6 +7,8 @@
     <meta name="robots" content="noindex, nofollow">
 
     <title>@yield('title', 'Quản trị') — VictorShop Admin</title>
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,9 +23,11 @@
             <div class="flex flex-wrap items-center justify-between gap-4 py-3">
                 <div class="flex items-center gap-6">
                     <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center gap-2 font-bold text-lg text-[#16202E]">
-                        <span class="w-7 h-7 rounded-[8px] bg-[#0068FF] text-white inline-flex items-center justify-center text-sm font-bold">
-                            V
-                        </span>
+                        <img
+                            src="{{ asset('logo.png') }}"
+                            alt="VictorShop"
+                            class="w-8 h-8 rounded-[8px] object-cover border border-[#E3E8EF] shrink-0"
+                        >
                         <span>VictorShop Quản trị</span>
                     </a>
 
