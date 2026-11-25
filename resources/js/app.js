@@ -1,8 +1,9 @@
 /**
- * VictorShop Frontend Interaction Script (Vanilla JS)
+ * VictorShop Frontend & Admin Interaction Script (Vanilla JS)
  * - Handles duration switcher (1 / 3 / 12 months) on service detail page
  * - Handles "Mua qua Zalo" and general Zalo buttons via POST /go-zalo
  * - Copies sample message to clipboard and opens Zalo in a new tab
+ * - Handles "+ Thêm gói dịch vụ mới" dynamic card builder in Admin service edit page
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -78,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             document.querySelectorAll('[data-plan-card]').forEach((card) => {
+                const isOutOfStock = card.getAttribute('data-out-of-stock') === '1';
                 const priceKey = `data-price-${selectedMonths}m`;
                 const formattedPrice = card.getAttribute(priceKey) || 'Liên hệ';
                 const rawPrice = card.getAttribute(`data-raw-price-${selectedMonths}m`) || '';
@@ -100,7 +102,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (actionButtonText) {
-                    actionButtonText.textContent = rawPrice ? 'Mua qua Zalo' : 'Hỏi giá qua Zalo';
+                    if (isOutOfStock) {
+                        actionButtonText.textContent = 'Đặt trước qua Zalo';
+                    } else {
+                        actionButtonText.textContent = rawPrice ? 'Mua qua Zalo' : 'Hỏi giá qua Zalo';
+                    }
                 }
             });
         };
@@ -142,7 +148,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 formData.set('referrer', document.referrer || window.location.href);
             }
 
-            // Open blank window synchronously on user gesture to avoid popup blockers
             const zaloTab = window.open('about:blank', '_blank');
 
             try {
@@ -194,4 +199,99 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // 5. Admin: Dynamic "+ Thêm gói dịch vụ mới" builder
+    const addPlanBtn = document.getElementById('add-new-plan-btn');
+    const plansContainer = document.getElementById('plans-grid-container');
+    if (addPlanBtn && plansContainer) {
+        addPlanBtn.addEventListener('click', () => {
+            const nextIndex = parseInt(plansContainer.getAttribute('data-next-index') || '100', 10);
+            plansContainer.setAttribute('data-next-index', String(nextIndex + 1));
+
+            const card = document.createElement('div');
+            card.className = 'bg-[#F5F7FA] border border-[#0068FF] rounded-[10px] p-4 space-y-3';
+            card.setAttribute('data-plan-editor-card', '1');
+            card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <select name="plans[${nextIndex}][tier]" class="h-8 px-2 text-xs font-bold uppercase bg-white border border-[#E3E8EF] rounded-[6px] text-[#0068FF]">
+                        <option value="basic">Basic (Tiết kiệm)</option>
+                        <option value="pro" selected>Pro (Phổ biến)</option>
+                        <option value="vip">VIP (Cao cấp)</option>
+                    </select>
+                    <div class="flex items-center gap-3">
+                        <label class="inline-flex items-center gap-1 text-xs font-medium text-[#16202E] cursor-pointer">
+                            <input type="checkbox" name="plans[${nextIndex}][is_active]" value="1" checked>
+                            <span>Hiện</span>
+                        </label>
+                        <button type="button" data-remove-new-plan class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">
+                            Hủy gói mới
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Tên gói dịch vụ mới *</label>
+                    <input type="text" name="plans[${nextIndex}][name]" required placeholder="VD: Gói Pro 1 tháng BHF" class="w-full h-9 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold">
+                </div>
+
+                <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-2.5">
+                    <label class="block text-xs font-medium text-[#16202E] mb-1.5">Ảnh riêng của gói (tùy chọn)</label>
+                    <input type="file" name="plans[${nextIndex}][image]" accept=".jpg,.jpeg,.png,.webp,.svg" class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Số lượng (Kho)</label>
+                        <input type="number" min="0" step="1" name="plans[${nextIndex}][stock]" placeholder="∞ (Trống)" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Thời hạn</label>
+                        <input type="text" name="plans[${nextIndex}][duration_label]" placeholder="VD: 1 tháng" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Bảo hành</label>
+                        <input type="text" name="plans[${nextIndex}][warranty_label]" placeholder="VD: BHF" class="w-full h-9 px-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá bán (VNĐ)</label>
+                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_1m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 3T (nếu có)</label>
+                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_3m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-[#16202E] mb-1">Giá 12T (nếu có)</label>
+                        <input type="number" min="0" step="1000" name="plans[${nextIndex}][price_12m]" placeholder="Liên hệ" class="w-full h-9 px-2 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Mô tả ngắn</label>
+                    <input type="text" name="plans[${nextIndex}][description]" class="w-full h-9 px-3 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-[#16202E] mb-1">Quyền lợi gói (mỗi dòng 1 ý)</label>
+                    <textarea name="plans[${nextIndex}][features_text]" rows="3" class="w-full p-2.5 text-xs bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"></textarea>
+                </div>
+            `;
+
+            const removeBtn = card.querySelector('[data-remove-new-plan]');
+            if (removeBtn) {
+                removeBtn.addEventListener('click', () => {
+                    card.remove();
+                });
+            }
+
+            plansContainer.appendChild(card);
+            const nameInput = card.querySelector('input[type="text"]');
+            if (nameInput) {
+                nameInput.focus();
+            }
+        });
+    }
 });

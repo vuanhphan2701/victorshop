@@ -110,7 +110,8 @@ class ServiceController extends Controller
     }
 
     /**
-     * Quick update for all plans of a service (supports both tier-keyed arrays and multiple custom plans).
+     * Quick update for all plans of a service:
+     * supports plan image uploads, prices, stock quantities, adding new plans, and deleting plans.
      */
     public function updatePlans(ServicePlanBulkUpdateRequest $request, Service $service): RedirectResponse
     {
@@ -120,11 +121,26 @@ class ServiceController extends Controller
         foreach ($plansInput as $key => $item) {
             $planId = isset($item['id']) ? (int) $item['id'] : null;
 
-            if (! empty($item['delete']) && $planId) {
-                ServicePlan::query()
+            $existing = null;
+            if ($planId) {
+                $existing = ServicePlan::query()
                     ->where('service_id', $service->id)
                     ->where('id', $planId)
-                    ->delete();
+                    ->first();
+            } elseif (in_array($key, [ServicePlan::TIER_BASIC, ServicePlan::TIER_PRO, ServicePlan::TIER_VIP], true)) {
+                $existing = ServicePlan::query()
+                    ->where('service_id', $service->id)
+                    ->where('tier', $key)
+                    ->first();
+            }
+
+            if (! empty($item['delete'])) {
+                if ($existing) {
+                    if ($existing->image_path) {
+                        Storage::disk('public')->delete($existing->image_path);
+                    }
+                    $existing->delete();
+                }
 
                 continue;
             }
@@ -137,55 +153,50 @@ class ServiceController extends Controller
 
             $tier = $item['tier'] ?? (in_array($key, [ServicePlan::TIER_BASIC, ServicePlan::TIER_PRO, ServicePlan::TIER_VIP], true) ? $key : ServicePlan::TIER_PRO);
 
+            $imagePath = $existing?->image_path;
+
+            if (! empty($item['remove_image']) && $imagePath) {
+                Storage::disk('public')->delete($imagePath);
+                $imagePath = null;
+            }
+
+            $uploadedFile = $request->file("plans.{$key}.image");
+            if ($uploadedFile) {
+                if ($imagePath) {
+                    Storage::disk('public')->delete($imagePath);
+                }
+                $imagePath = $uploadedFile->store('plan-logos', 'public');
+            }
+
             $attributes = [
                 'service_id' => $service->id,
                 'tier' => $tier,
                 'name' => $item['name'],
+                'image_path' => $imagePath,
                 'duration_label' => $item['duration_label'] ?? null,
                 'warranty_label' => $item['warranty_label'] ?? null,
                 'description' => $item['description'] ?? null,
                 'features' => $features,
-                'price_1m' => $item['price_1m'],
+                'price_1m' => $item['price_1m'] ?? null,
                 'price_3m' => $item['price_3m'] ?? null,
                 'price_12m' => $item['price_12m'] ?? null,
+                'stock' => array_key_exists('stock', $item) ? $item['stock'] : null,
                 'is_active' => (bool) $item['is_active'],
                 'sort_order' => $sortOrder++,
             ];
 
-            if ($planId) {
-                $existing = ServicePlan::query()
-                    ->where('service_id', $service->id)
-                    ->where('id', $planId)
-                    ->first();
-
-                if ($existing) {
-                    $existing->update($attributes);
-
-                    continue;
-                }
+            if ($existing) {
+                $existing->update($attributes);
+            } else {
+                ServicePlan::query()->create($attributes);
             }
-
-            // Backward-compatible lookup by (service_id, tier) when key is basic/pro/vip and no id passed
-            if (in_array($key, [ServicePlan::TIER_BASIC, ServicePlan::TIER_PRO, ServicePlan::TIER_VIP], true) && ! $planId) {
-                ServicePlan::query()->updateOrCreate(
-                    [
-                        'service_id' => $service->id,
-                        'tier' => $key,
-                    ],
-                    $attributes
-                );
-
-                continue;
-            }
-
-            ServicePlan::query()->create($attributes);
         }
 
         CatalogCacheService::flushAll();
 
         return redirect()
             ->route('admin.services.edit', $service)
-            ->with('status', 'Đã cập nhật bảng giá các gói dịch vụ.');
+            ->with('status', 'Đã cập nhật bảng giá, ảnh và số lượng các gói dịch vụ.');
     }
 
     public function destroy(Service $service): RedirectResponse
@@ -225,6 +236,7 @@ class ServiceController extends Controller
                 'price_1m' => null,
                 'price_3m' => null,
                 'price_12m' => null,
+                'stock' => null,
                 'is_active' => true,
                 'sort_order' => $meta['sort_order'],
             ]);

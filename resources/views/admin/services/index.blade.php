@@ -6,7 +6,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-[#16202E]">Dịch vụ & Bảng giá</h1>
-            <p class="text-sm text-[#16202E]/70">Bấm "Sửa & Giá" ở từng dịch vụ để upload logo và cập nhật giá 3 gói Basic / Pro / VIP.</p>
+            <p class="text-sm text-[#16202E]/70">Bấm "Sửa & Giá" ở từng dịch vụ để upload ảnh gói, chỉnh giá và cập nhật số lượng tồn kho.</p>
         </div>
         <a href="{{ route('admin.services.create') }}" class="inline-flex items-center h-10 px-4 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px]">
             + Thêm dịch vụ mới
@@ -50,6 +50,7 @@
                     <tr>
                         <th class="py-3 px-4">Dịch vụ</th>
                         <th class="py-3 px-4">Nhóm</th>
+                        <th class="py-3 px-4">Số gói & Tồn kho</th>
                         <th class="py-3 px-4">Giá hiển thị</th>
                         <th class="py-3 px-4">Nhãn</th>
                         <th class="py-3 px-4">Trạng thái</th>
@@ -58,6 +59,11 @@
                 </thead>
                 <tbody class="divide-y divide-[#E3E8EF]">
                     @forelse($services as $service)
+                        @php
+                            $activePlansCount = $service->plans->where('is_active', true)->count();
+                            $hasUnlimitedPlan = $service->plans->where('is_active', true)->contains(fn ($p) => $p->stock === null);
+                            $finiteStockSum = $service->plans->where('is_active', true)->whereNotNull('stock')->sum('stock');
+                        @endphp
                         <tr>
                             <td class="py-3 px-4">
                                 <div class="flex items-center gap-3">
@@ -75,6 +81,19 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-[#16202E]/80">{{ $service->category?->name ?? '—' }}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-medium text-[#16202E]">{{ $activePlansCount }} gói đang mở</div>
+                                <div class="text-xs text-[#16202E]/70">
+                                    Kho:
+                                    @if($hasUnlimitedPlan && $finiteStockSum > 0)
+                                        {{ number_format($finiteStockSum) }} + ∞
+                                    @elseif($hasUnlimitedPlan)
+                                        ∞ (Không giới hạn)
+                                    @else
+                                        {{ number_format($finiteStockSum) }}
+                                    @endif
+                                </div>
+                            </td>
                             <td class="py-3 px-4 font-semibold {{ $service->min_price ? 'text-[#0068FF]' : 'text-[#16202E]/60' }}">
                                 {{ $service->formatted_min_price }}
                             </td>
@@ -106,7 +125,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-[#16202E]/60">Không tìm thấy dịch vụ nào.</td>
+                            <td colspan="7" class="py-8 text-center text-[#16202E]/60">Không tìm thấy dịch vụ nào.</td>
                         </tr>
                     @endforelse
                 </tbody>

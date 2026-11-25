@@ -36,7 +36,16 @@ class ServicePlanBulkUpdateRequest extends FormRequest
                 }
             }
 
+            $rawStock = $plan['stock'] ?? null;
+            if ($rawStock === '' || $rawStock === null) {
+                $plans[$key]['stock'] = null;
+            } else {
+                $cleanedStock = preg_replace('/[^0-9]/', '', (string) $rawStock);
+                $plans[$key]['stock'] = $cleanedStock === '' ? null : (int) $cleanedStock;
+            }
+
             $plans[$key]['is_active'] = ! empty($plan['is_active']);
+            $plans[$key]['remove_image'] = ! empty($plan['remove_image']);
             $plans[$key]['delete'] = ! empty($plan['delete']);
         }
 
@@ -53,6 +62,8 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             'plans.*.id' => ['nullable', 'integer'],
             'plans.*.tier' => ['nullable', 'string', Rule::in(array_keys(ServicePlan::TIERS))],
             'plans.*.name' => ['required', 'string', 'max:255'],
+            'plans.*.image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'plans.*.remove_image' => ['nullable', 'boolean'],
             'plans.*.duration_label' => ['nullable', 'string', 'max:100'],
             'plans.*.warranty_label' => ['nullable', 'string', 'max:100'],
             'plans.*.description' => ['nullable', 'string', 'max:500'],
@@ -60,6 +71,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             'plans.*.price_1m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.price_3m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.price_12m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'plans.*.stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'plans.*.is_active' => ['required', 'boolean'],
             'plans.*.delete' => ['nullable', 'boolean'],
         ];
@@ -72,9 +84,12 @@ class ServicePlanBulkUpdateRequest extends FormRequest
     {
         return [
             'plans.*.name.required' => 'Tên gói dịch vụ không được để trống.',
+            'plans.*.image.mimes' => 'Ảnh gói chỉ chấp nhận định dạng JPG, PNG, WEBP hoặc SVG.',
+            'plans.*.image.max' => 'Dung lượng ảnh gói tối đa là 2MB.',
             'plans.*.price_1m.integer' => 'Giá phải là số nguyên VNĐ.',
             'plans.*.price_3m.integer' => 'Giá 3 tháng phải là số nguyên VNĐ.',
             'plans.*.price_12m.integer' => 'Giá 12 tháng phải là số nguyên VNĐ.',
+            'plans.*.stock.integer' => 'Số lượng tồn kho phải là số nguyên không âm.',
         ];
     }
 }

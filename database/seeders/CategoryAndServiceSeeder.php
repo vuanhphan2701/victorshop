@@ -13,7 +13,7 @@ class CategoryAndServiceSeeder extends Seeder
 {
     /**
      * Seed 7 categories, 65 digital services with local SVG brand logos,
-     * and exact packages/prices for services shown in the user's screenshots.
+     * and exact packages/prices/stock for services shown in the user's screenshots.
      */
     public function run(): void
     {
@@ -169,7 +169,6 @@ class CategoryAndServiceSeeder extends Seeder
                 $serviceSlug = Str::slug($serviceName);
                 $isFeatured = in_array($serviceName, $featuredNames, true);
 
-                // Generate and store local SVG logo in storage/app/public/logos/{slug}.svg
                 $logoRelativePath = "logos/{$serviceSlug}.svg";
                 File::put(
                     storage_path('app/public/'.$logoRelativePath),
@@ -192,7 +191,6 @@ class CategoryAndServiceSeeder extends Seeder
                     ]
                 );
 
-                // Clear old plans before inserting fresh list
                 $service->plans()->delete();
 
                 $plans = $customPlansBySlug[$serviceSlug] ?? $this->getDefaultPlansForService($serviceName);
@@ -202,6 +200,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'service_id' => $service->id,
                         'tier' => $planData['tier'] ?? ServicePlan::TIER_PRO,
                         'name' => $planData['name'],
+                        'image_path' => $planData['image_path'] ?? null,
                         'duration_label' => $planData['duration_label'] ?? null,
                         'warranty_label' => $planData['warranty_label'] ?? null,
                         'description' => $planData['description'] ?? null,
@@ -209,6 +208,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'price_1m' => $planData['price_1m'] ?? null,
                         'price_3m' => $planData['price_3m'] ?? null,
                         'price_12m' => $planData['price_12m'] ?? null,
+                        'stock' => array_key_exists('stock', $planData) ? $planData['stock'] : null,
                         'is_active' => true,
                         'sort_order' => $idx + 1,
                     ]);
@@ -218,7 +218,7 @@ class CategoryAndServiceSeeder extends Seeder
     }
 
     /**
-     * Exact packages & prices extracted from the user's screenshots.
+     * Exact packages, prices, and stock quantities extracted from the user's screenshots.
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -239,6 +239,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) suốt thời gian gói',
                     ],
                     'price_1m' => 95000,
+                    'stock' => 74,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -252,6 +253,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) suốt thời gian gói',
                     ],
                     'price_1m' => 150000,
+                    'stock' => 42,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -265,6 +267,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) 1 đổi 1',
                     ],
                     'price_1m' => 250000,
+                    'stock' => 25,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -278,6 +281,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) suốt thời gian sử dụng',
                     ],
                     'price_1m' => 270000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -291,6 +295,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF)',
                     ],
                     'price_1m' => 155000,
+                    'stock' => 42,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -304,6 +309,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Chính sách bảo hành: 2 tháng',
                     ],
                     'price_1m' => 700000,
+                    'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -317,6 +323,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) trọn 4 tháng',
                     ],
                     'price_1m' => 900000,
+                    'stock' => 4,
                 ],
             ],
 
@@ -334,6 +341,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) suốt 1 tháng',
                     ],
                     'price_1m' => 199000,
+                    'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -347,6 +355,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) 1 đổi 1',
                     ],
                     'price_1m' => 299000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -360,6 +369,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) trọn thời hạn',
                     ],
                     'price_1m' => 299000,
+                    'stock' => 1,
                 ],
             ],
 
@@ -378,6 +388,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 59000,
                     'price_12m' => 59000,
+                    'stock' => 173,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -392,6 +403,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 99000,
                     'price_12m' => 99000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -406,6 +418,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 139000,
                     'price_12m' => 139000,
+                    'stock' => null, // ∞
                 ],
             ],
 
@@ -423,6 +436,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF)',
                     ],
                     'price_1m' => 12000,
+                    'stock' => 79,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -436,6 +450,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF)',
                     ],
                     'price_1m' => 12000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -450,6 +465,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 15000,
                     'price_12m' => 15000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -464,6 +480,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 99000,
                     'price_12m' => 99000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -477,6 +494,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF)',
                     ],
                     'price_1m' => 35000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -490,6 +508,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành: 7 ngày',
                     ],
                     'price_1m' => 890000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -504,6 +523,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 2300000,
                     'price_12m' => 2300000,
+                    'stock' => 2,
                 ],
             ],
 
@@ -521,6 +541,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF)',
                     ],
                     'price_1m' => 50000,
+                    'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -535,6 +556,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 180000,
                     'price_3m' => 180000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -548,6 +570,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành Full (BHF) suốt 6 tháng',
                     ],
                     'price_1m' => 250000,
+                    'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -562,6 +585,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 370000,
                     'price_12m' => 370000,
+                    'stock' => 3,
                 ],
             ],
 
@@ -578,6 +602,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Xử lý nhanh qua Zalo',
                     ],
                     'price_1m' => 9000,
+                    'stock' => 611,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -590,6 +615,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Kích hoạt qua Offer Trial (G Pay)',
                     ],
                     'price_1m' => 12000,
+                    'stock' => 1592,
                 ],
                 [
                     'tier' => ServicePlan::TIER_BASIC,
@@ -603,6 +629,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 99000,
                     'price_3m' => 99000,
+                    'stock' => 18,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -616,6 +643,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày đầu sử dụng',
                     ],
                     'price_1m' => 120000,
+                    'stock' => 15,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -629,6 +657,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 1 ngày',
                     ],
                     'price_1m' => 300000,
+                    'stock' => null, // ∞
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -642,6 +671,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày',
                     ],
                     'price_1m' => 900000,
+                    'stock' => 5,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -655,6 +685,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành đăng nhập (BH Login)',
                     ],
                     'price_1m' => 2100000,
+                    'stock' => 2,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -667,6 +698,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Thời hạn: 1 tháng (KBH)',
                     ],
                     'price_1m' => 3100000,
+                    'stock' => 1,
                 ],
             ],
 
@@ -684,6 +716,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày',
                     ],
                     'price_1m' => 125000,
+                    'stock' => 4,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -697,6 +730,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày',
                     ],
                     'price_1m' => 750000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -709,6 +743,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Thời hạn sử dụng: 7 ngày',
                     ],
                     'price_1m' => 770000,
+                    'stock' => 4,
                 ],
                 [
                     'tier' => ServicePlan::TIER_PRO,
@@ -722,6 +757,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày',
                     ],
                     'price_1m' => 1750000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -735,6 +771,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành 3 ngày',
                     ],
                     'price_1m' => 3500000,
+                    'stock' => 1,
                 ],
                 [
                     'tier' => ServicePlan::TIER_VIP,
@@ -748,6 +785,7 @@ class CategoryAndServiceSeeder extends Seeder
                         'Bảo hành mở rộng 15 ngày',
                     ],
                     'price_1m' => 3800000,
+                    'stock' => 3,
                 ],
             ],
 
@@ -766,6 +804,7 @@ class CategoryAndServiceSeeder extends Seeder
                     ],
                     'price_1m' => 30000,
                     'price_12m' => 30000,
+                    'stock' => 1,
                 ],
             ],
         ];
@@ -793,6 +832,7 @@ class CategoryAndServiceSeeder extends Seeder
                 'price_1m' => null,
                 'price_3m' => null,
                 'price_12m' => null,
+                'stock' => null,
             ],
             [
                 'tier' => ServicePlan::TIER_PRO,
@@ -809,6 +849,7 @@ class CategoryAndServiceSeeder extends Seeder
                 'price_1m' => null,
                 'price_3m' => null,
                 'price_12m' => null,
+                'stock' => null,
             ],
             [
                 'tier' => ServicePlan::TIER_VIP,
@@ -825,6 +866,7 @@ class CategoryAndServiceSeeder extends Seeder
                 'price_1m' => null,
                 'price_3m' => null,
                 'price_12m' => null,
+                'stock' => null,
             ],
         ];
     }
@@ -840,13 +882,13 @@ class CategoryAndServiceSeeder extends Seeder
             'api-claude' => ['bg' => '#D97757', 'fg' => '#FFFFFF', 'label' => 'AI'],
             'claude-official' => ['bg' => '#D97757', 'fg' => '#FFFFFF', 'label' => 'Cl'],
             'api-codex' => ['bg' => '#10A37F', 'fg' => '#FFFFFF', 'label' => 'Cx'],
-            'chatgpt' => ['bg' => '#10A37F', 'fg' => '#FFFFFF', 'label' => 'GPT', 'shape' => 'knot'],
-            'cursor' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Cu', 'shape' => 'cube'],
+            'chatgpt' => ['bg' => '#10A37F', 'fg' => '#FFFFFF', 'label' => 'GPT'],
+            'cursor' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'Cu'],
             'api-deepseek' => ['bg' => '#2563EB', 'fg' => '#FFFFFF', 'label' => 'DS'],
             'api-gemini' => ['bg' => '#1D4ED8', 'fg' => '#FFFFFF', 'label' => 'Ge', 'shape' => 'star'],
             'autodesk' => ['bg' => '#0696D7', 'fg' => '#FFFFFF', 'label' => 'AD'],
             'canva' => ['bg' => '#00C4CC', 'fg' => '#FFFFFF', 'label' => 'Ca'],
-            'capcut' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'CC', 'shape' => 'scissors'],
+            'capcut' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'CC'],
             'dreamina' => ['bg' => '#0EA5E9', 'fg' => '#FFFFFF', 'label' => 'Dr', 'shape' => 'star'],
             'duolingo' => ['bg' => '#58CC02', 'fg' => '#FFFFFF', 'label' => 'Duo'],
             'elevenlabs' => ['bg' => '#111827', 'fg' => '#FFFFFF', 'label' => 'II'],

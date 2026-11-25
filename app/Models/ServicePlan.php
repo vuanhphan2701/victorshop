@@ -28,6 +28,7 @@ class ServicePlan extends Model
         'service_id',
         'tier',
         'name',
+        'image_path',
         'duration_label',
         'warranty_label',
         'description',
@@ -35,6 +36,7 @@ class ServicePlan extends Model
         'price_1m',
         'price_3m',
         'price_12m',
+        'stock',
         'is_active',
         'sort_order',
     ];
@@ -47,6 +49,7 @@ class ServicePlan extends Model
             'price_1m' => 'integer',
             'price_3m' => 'integer',
             'price_12m' => 'integer',
+            'stock' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -75,6 +78,50 @@ class ServicePlan extends Model
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
+    }
+
+    /**
+     * Return plan-specific image URL if uploaded, otherwise fallback to parent Service logo URL.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! empty($this->image_path)) {
+            if (filter_var($this->image_path, FILTER_VALIDATE_URL)) {
+                return $this->image_path;
+            }
+
+            return asset('storage/'.ltrim($this->image_path, '/'));
+        }
+
+        if ($this->relationLoaded('service') && $this->service) {
+            return $this->service->logo_url;
+        }
+
+        return null;
+    }
+
+    /**
+     * Check whether the plan is currently out of stock (stock explicitly set to 0).
+     */
+    public function isOutOfStock(): bool
+    {
+        return $this->stock !== null && $this->stock <= 0;
+    }
+
+    /**
+     * Human-readable stock label for UI display.
+     */
+    public function getStockDisplayAttribute(): string
+    {
+        if ($this->stock === null) {
+            return 'Còn hàng: ∞';
+        }
+
+        if ($this->stock > 0) {
+            return 'Còn lại: '.number_format($this->stock, 0, ',', '.');
+        }
+
+        return 'Tạm hết hàng';
     }
 
     /**

@@ -44,7 +44,7 @@ class VictorShopFeatureTest extends TestCase
         $searchResponse->assertDontSee('Microsoft 365');
     }
 
-    public function test_service_detail_page_displays_three_plans_and_formatted_prices(): void
+    public function test_service_detail_page_displays_plans_formatted_prices_and_stock_badges(): void
     {
         $category = Category::query()->create([
             'name' => 'AI chat & API',
@@ -68,6 +68,7 @@ class VictorShopFeatureTest extends TestCase
             'price_1m' => 99000,
             'price_3m' => 270000,
             'price_12m' => 990000,
+            'stock' => 74,
             'is_active' => true,
             'sort_order' => 1,
         ]);
@@ -79,6 +80,7 @@ class VictorShopFeatureTest extends TestCase
             'price_1m' => 199000,
             'price_3m' => 550000,
             'price_12m' => 1990000,
+            'stock' => null, // unlimited ∞
             'is_active' => true,
             'sort_order' => 2,
         ]);
@@ -87,9 +89,10 @@ class VictorShopFeatureTest extends TestCase
             'service_id' => $service->id,
             'tier' => ServicePlan::TIER_VIP,
             'name' => 'Gói VIP',
-            'price_1m' => null,
+            'price_1m' => 500000,
             'price_3m' => null,
             'price_12m' => null,
+            'stock' => 0, // out of stock
             'is_active' => true,
             'sort_order' => 3,
         ]);
@@ -103,7 +106,10 @@ class VictorShopFeatureTest extends TestCase
         $response->assertSee('Gói VIP');
         $response->assertSee('99.000đ');
         $response->assertSee('199.000đ');
-        $response->assertSee('Liên hệ');
+        $response->assertSee('Còn lại: 74');
+        $response->assertSee('Còn hàng: ∞');
+        $response->assertSee('Tạm hết hàng');
+        $response->assertSee('Đặt trước qua Zalo');
     }
 
     public function test_go_zalo_records_lead_with_database_price_and_returns_correct_message(): void
@@ -239,7 +245,7 @@ class VictorShopFeatureTest extends TestCase
             ->assertSee('Tổng quan hoạt động');
     }
 
-    public function test_admin_can_crud_services_upload_logo_and_update_plan_prices(): void
+    public function test_admin_can_crud_services_upload_plan_images_update_stock_and_add_new_plans(): void
     {
         Storage::fake('public');
 
@@ -270,36 +276,64 @@ class VictorShopFeatureTest extends TestCase
         Storage::disk('public')->assertExists($service->logo_path);
 
         // Verify 3 default plans were auto-created
-        $this->assertSame(3, $service->plans()->count());
+        $existingPlans = $service->plans()->ordered()->get();
+        $this->assertCount(3, $existingPlans);
 
-        // 2. Quick update prices for Basic, Pro, VIP plans
+        // 2. Quick update plans: upload custom image for plan 0, set stock=79, add a 4th dynamic plan with stock=null (∞)
         $planUpdateResponse = $this->actingAs($admin)->put(route('admin.services.plans.update', $service), [
             'plans' => [
-                'basic' => [
-                    'name' => 'Gói Basic',
-                    'description' => 'Canva Edu',
-                    'features_text' => "Mở khóa mẫu Pro\nBảo hành 12 tháng",
-                    'price_1m' => '49000',
-                    'price_3m' => '120000',
-                    'price_12m' => '290000',
-                    'is_active' => '1',
-                ],
-                'pro' => [
-                    'name' => 'Gói Pro',
-                    'description' => 'Canva Pro chính chủ',
-                    'features_text' => "Brand Kit đầy đủ\n100GB lưu trữ",
-                    'price_1m' => '79000',
-                    'price_3m' => '199000',
-                    'price_12m' => '490000',
-                    'is_active' => '1',
-                ],
-                'vip' => [
-                    'name' => 'Gói VIP',
-                    'description' => 'Canva Chủ Đội',
-                    'features_text' => 'Quản lý thành viên riêng',
-                    'price_1m' => '',
+                0 => [
+                    'id' => $existingPlans[0]->id,
+                    'tier' => 'basic',
+                    'name' => 'Canva Pro chính chủ 1 tháng BHF',
+                    'duration_label' => '1 tháng',
+                    'warranty_label' => 'Bảo hành Full (BHF)',
+                    'description' => 'Nâng cấp chính chủ',
+                    'features_text' => "Mở khóa mẫu Pro\nBảo hành 1 tháng",
+                    'price_1m' => '12000',
                     'price_3m' => '',
                     'price_12m' => '',
+                    'stock' => '79',
+                    'is_active' => '1',
+                    'image' => UploadedFile::fake()->create('canva-plan-basic.svg', 12, 'image/svg+xml'),
+                ],
+                1 => [
+                    'id' => $existingPlans[1]->id,
+                    'tier' => 'pro',
+                    'name' => 'Slot Canva Pro 1 năm BHF',
+                    'duration_label' => '1 năm',
+                    'warranty_label' => 'Bảo hành Full (BHF)',
+                    'description' => 'Canva Pro 1 năm',
+                    'features_text' => "Brand Kit đầy đủ\n100GB lưu trữ",
+                    'price_1m' => '99000',
+                    'price_3m' => '',
+                    'price_12m' => '99000',
+                    'stock' => '', // null = unlimited ∞
+                    'is_active' => '1',
+                ],
+                2 => [
+                    'id' => $existingPlans[2]->id,
+                    'tier' => 'vip',
+                    'name' => 'Admin 50 Slot Canva Pro NonProfit 1 năm BHF',
+                    'duration_label' => '1 năm',
+                    'warranty_label' => 'Bảo hành Full (BHF)',
+                    'description' => 'Canva Chủ Đội',
+                    'features_text' => 'Quản lý 50 thành viên',
+                    'price_1m' => '2300000',
+                    'price_3m' => '',
+                    'price_12m' => '2300000',
+                    'stock' => '2',
+                    'is_active' => '1',
+                ],
+                100 => [
+                    'tier' => 'basic',
+                    'name' => 'Slot Canva Education 1 năm BHF',
+                    'duration_label' => '1 năm',
+                    'warranty_label' => 'Bảo hành Full',
+                    'description' => 'Gói thêm mới',
+                    'features_text' => 'Gói giáo dục 1 năm',
+                    'price_1m' => '15000',
+                    'stock' => '',
                     'is_active' => '1',
                 ],
             ],
@@ -307,18 +341,33 @@ class VictorShopFeatureTest extends TestCase
 
         $planUpdateResponse->assertRedirect(route('admin.services.edit', $service));
 
+        $updatedBasicPlan = $existingPlans[0]->fresh();
+        $this->assertNotNull($updatedBasicPlan->image_path);
+        $this->assertSame(79, $updatedBasicPlan->stock);
+        Storage::disk('public')->assertExists($updatedBasicPlan->image_path);
+
+        // Verify 4th plan was dynamically added
+        $this->assertSame(4, $service->plans()->count());
         $this->assertDatabaseHas('service_plans', [
             'service_id' => $service->id,
-            'tier' => 'basic',
-            'price_1m' => 49000,
-            'price_12m' => 290000,
+            'name' => 'Slot Canva Education 1 năm BHF',
+            'price_1m' => 15000,
+            'stock' => null,
         ]);
 
-        // Verify storefront reflects updated min price "Từ 49.000đ"
+        // Verify storefront reflects updated min price "Từ 12.000đ" and detail page shows stock & custom image
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('Canva Pro Team')
-            ->assertSee('Từ 49.000đ');
+            ->assertSee('Từ 12.000đ');
+
+        $detailResponse = $this->get('/dich-vu/canva-pro-team');
+        $detailResponse->assertStatus(200)
+            ->assertSee('Canva Pro chính chủ 1 tháng BHF')
+            ->assertSee('Còn lại: 79')
+            ->assertSee('Còn hàng: ∞')
+            ->assertSee('Còn lại: 2')
+            ->assertSee($updatedBasicPlan->image_path);
 
         // 3. Delete service (soft delete)
         $this->actingAs($admin)
