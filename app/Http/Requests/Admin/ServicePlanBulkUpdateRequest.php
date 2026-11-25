@@ -47,6 +47,11 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             $plans[$key]['is_active'] = ! empty($plan['is_active']);
             $plans[$key]['remove_image'] = ! empty($plan['remove_image']);
             $plans[$key]['delete'] = ! empty($plan['delete']);
+
+            // Preserve uploaded file instance inside the merged array so validation and $request->file() always see it
+            if ($this->hasFile("plans.{$key}.image")) {
+                $plans[$key]['image'] = $this->file("plans.{$key}.image");
+            }
         }
 
         $this->merge(['plans' => $plans]);

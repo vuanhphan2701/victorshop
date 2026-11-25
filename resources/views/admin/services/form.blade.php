@@ -114,17 +114,23 @@
                         type="file"
                         name="logo"
                         accept=".jpg,.jpeg,.png,.webp"
+                        data-image-preview-target="#service-logo-preview"
                         class="w-full text-xs text-[#16202E] file:mr-3 file:py-2 file:px-3 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-semibold file:bg-[#F5F7FA] file:text-[#16202E] hover:file:border-[#0068FF]"
                     >
-                    @if($isEdit && $service->logo_url)
-                        <div class="mt-2 flex items-center gap-3">
-                            <img src="{{ $service->logo_url }}" alt="Logo" class="w-10 h-10 rounded-[8px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1">
+                    <div class="mt-2 flex items-center gap-3">
+                        <img
+                            id="service-logo-preview"
+                            src="{{ $isEdit && $service->logo_url ? $service->logo_url : '' }}"
+                            alt="Logo"
+                            class="w-10 h-10 rounded-[8px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1 {{ $isEdit && $service->logo_url ? '' : 'hidden' }}"
+                        >
+                        @if($isEdit && $service->logo_url)
                             <label class="inline-flex items-center gap-1.5 text-xs text-red-600 cursor-pointer">
                                 <input type="checkbox" name="remove_logo" value="1">
                                 <span>Xóa logo hiện tại</span>
                             </label>
-                        </div>
-                    @endif
+                        @endif
+                    </div>
                 </div>
             </div>
 
@@ -197,8 +203,8 @@
                             2. Quản lý các gói, Ảnh gói, Giá bán & Số lượng tồn kho (<span id="plans-count-badge">{{ $plans->count() }}</span> gói)
                         </h2>
                         <p class="text-xs text-[#16202E]/70 mt-0.5">
-                            • <strong>Giá gói</strong>: Để trống = Hiển thị <strong>"Liên hệ"</strong>.
-                            • <strong>Số lượng (Stock)</strong>: Để trống = <strong>Không giới hạn (∞)</strong>; nhập <strong>0</strong> = <strong>Tạm hết hàng</strong>; nhập số dương (vd: 74) = <strong>Còn lại: 74</strong>.
+                            • <strong>Ảnh gói</strong>: Chọn file ảnh (JPG, PNG, WEBP) rồi bấm nút <strong>"Lưu toàn bộ gói & giá"</strong> màu xanh bên phải để lưu.
+                            • <strong>Số lượng (Kho)</strong>: Để trống = <strong>∞</strong>; nhập <strong>0</strong> = <strong>Tạm hết</strong>.
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2.5 self-start">
@@ -267,20 +273,29 @@
                                 >
                             </div>
 
-                            <!-- Plan Image Upload -->
+                            <!-- Plan Image Upload with instant preview -->
                             <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-2.5">
-                                <label class="block text-xs font-medium text-[#16202E] mb-1.5">
-                                    Ảnh riêng của gói (mặc định dùng logo {{ $service->name }})
-                                </label>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-medium text-[#16202E]">
+                                        Ảnh riêng của gói
+                                    </label>
+                                    <span class="text-[11px] font-medium {{ $plan->image_path ? 'text-[#0068FF]' : 'text-[#16202E]/50' }}">
+                                        {{ $plan->image_path ? 'Đang dùng ảnh riêng' : 'Đang dùng logo ' . $service->name }}
+                                    </span>
+                                </div>
                                 <div class="flex items-center gap-2.5">
-                                    @if($previewImg)
-                                        <img src="{{ $previewImg }}" alt="Ảnh gói" class="w-9 h-9 rounded-[6px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1 shrink-0">
-                                    @endif
+                                    <img
+                                        id="plan-img-preview-{{ $idx }}"
+                                        src="{{ $previewImg ?: '' }}"
+                                        alt="Ảnh gói"
+                                        class="w-10 h-10 rounded-[6px] object-contain bg-[#F5F7FA] border border-[#E3E8EF] p-1 shrink-0 {{ $previewImg ? '' : 'hidden' }}"
+                                    >
                                     <input
                                         type="file"
                                         name="plans[{{ $idx }}][image]"
                                         accept=".jpg,.jpeg,.png,.webp"
-                                        class="w-full text-xs text-[#16202E] file:mr-2 file:py-1 file:px-2 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-medium file:bg-[#F5F7FA] file:text-[#16202E]"
+                                        data-image-preview-target="#plan-img-preview-{{ $idx }}"
+                                        class="w-full text-xs text-[#16202E] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-[6px] file:border file:border-[#E3E8EF] file:text-xs file:font-semibold file:bg-[#F5F7FA] file:text-[#16202E] hover:file:border-[#0068FF] cursor-pointer"
                                     >
                                 </div>
                                 @if($plan->image_path)
@@ -393,7 +408,7 @@
 
                 <div class="pt-3 border-t border-[#E3E8EF] flex items-center justify-between">
                     <span class="text-xs text-[#16202E]/60">
-                        Mẹo: Bạn có thể bấm "+ Thêm gói dịch vụ mới" để tạo thêm nhiều gói thời hạn/credits khác nhau.
+                        Mẹo: Sau khi chọn file ảnh cho gói, hãy bấm nút <strong>"Lưu toàn bộ gói & giá"</strong> để lưu lên máy chủ.
                     </span>
                     <button type="submit" class="h-10 px-5 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer">
                         Lưu toàn bộ gói & giá

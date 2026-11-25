@@ -200,7 +200,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Admin: Dynamic "+ Thêm gói dịch vụ mới" builder
+    // 5. Admin: Instant image preview on file input change + Dynamic "+ Thêm gói dịch vụ mới" builder
+    document.addEventListener('change', (event) => {
+        const input = event.target;
+        if (!input || input.tagName !== 'INPUT' || input.type !== 'file') {
+            return;
+        }
+        const previewSelector = input.getAttribute('data-image-preview-target');
+        if (!previewSelector || !input.files || !input.files[0]) {
+            return;
+        }
+        const img = document.querySelector(previewSelector);
+        if (img) {
+            img.src = URL.createObjectURL(input.files[0]);
+            img.classList.remove('hidden');
+        }
+    });
+
     const addPlanBtn = document.getElementById('add-new-plan-btn');
     const plansContainer = document.getElementById('plans-grid-container');
     if (addPlanBtn && plansContainer) {
