@@ -23,12 +23,12 @@
                 </h2>
                 <ul class="space-y-2 text-sm text-[#16202E]/80">
                     <li>
-                        <a href="{{ route('home') }}#danh-sach-dich-vu" class="hover:text-[#0068FF] transition-colors">
+                        <a href="{{ route('home') }}#services" class="hover:text-[#0068FF] transition-colors">
                             Danh sách gói dịch vụ
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#cach-mua-hang" class="hover:text-[#0068FF] transition-colors">
+                        <a href="{{ route('home') }}#how-to-buy" class="hover:text-[#0068FF] transition-colors">
                             Hướng dẫn mua hàng qua Zalo
                         </a>
                     </li>
@@ -38,7 +38,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('home') }}#cau-hoi-thuong-gap" class="hover:text-[#0068FF] transition-colors">
+                        <a href="{{ route('home') }}#faq" class="hover:text-[#0068FF] transition-colors">
                             Câu hỏi thường gặp (FAQ)
                         </a>
                     </li>

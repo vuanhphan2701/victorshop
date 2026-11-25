@@ -24,13 +24,13 @@
                 </p>
                 <div class="mt-6 flex flex-wrap items-center gap-3">
                     <a
-                        href="#danh-sach-dich-vu"
+                        href="#services"
                         class="inline-flex items-center justify-center h-11 px-5 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] transition-colors"
                     >
                         Xem danh sách dịch vụ ({{ $totalActiveCount }})
                     </a>
                     <a
-                        href="#cach-mua-hang"
+                        href="#how-to-buy"
                         class="inline-flex items-center justify-center h-11 px-5 text-sm font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF] rounded-[8px] transition-colors"
                     >
                         Cách mua hàng
@@ -41,7 +41,7 @@
     </section>
 
     <!-- 3. Category Filter Bar & Service Grid -->
-    <section id="danh-sach-dich-vu" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12">
+    <section id="services" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
                 <h2 class="text-xl sm:text-2xl font-bold text-[#16202E]">
@@ -54,13 +54,13 @@
                     @endif
                 </h2>
                 <p class="text-sm text-[#16202E]/70 mt-0.5">
-                    Hiển thị {{ $services->count() }} dịch vụ. Bấm vào từng dịch vụ để xem bảng gói Basic, Pro và VIP.
+                    Hiển thị {{ $services->count() }} dịch vụ. Bấm vào từng dịch vụ để xem bảng gói chi tiết.
                 </p>
             </div>
 
             @if($search !== '' || $activeCategorySlug !== '')
                 <a
-                    href="{{ route('home') }}#danh-sach-dich-vu"
+                    href="{{ route('home') }}#services"
                     class="inline-flex items-center text-sm font-medium text-[#0068FF] hover:underline shrink-0"
                 >
                     Xóa bộ lọc
@@ -71,7 +71,7 @@
         <!-- Horizontal Scrollable Category Chips -->
         <nav aria-label="Lọc theo nhóm dịch vụ" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 border-b border-[#E3E8EF]">
             <a
-                href="{{ route('home', array_filter(['q' => $search])) }}#danh-sach-dich-vu"
+                href="{{ route('home', array_filter(['q' => $search])) }}#services"
                 class="shrink-0 px-3.5 py-2 text-sm font-medium rounded-[8px] border transition-colors {{ $activeCategorySlug === '' ? 'bg-[#0068FF] text-white border-[#0068FF]' : 'bg-white text-[#16202E] border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
             >
                 Tất cả ({{ $totalActiveCount }})
@@ -82,7 +82,7 @@
                     $isActiveChip = $activeCategorySlug === $category->slug;
                 @endphp
                 <a
-                    href="{{ route('home', array_filter(['nhom' => $category->slug, 'q' => $search])) }}#danh-sach-dich-vu"
+                    href="{{ route('home', array_filter(['category' => $category->slug, 'q' => $search])) }}#services"
                     class="shrink-0 px-3.5 py-2 text-sm font-medium rounded-[8px] border transition-colors {{ $isActiveChip ? 'bg-[#0068FF] text-white border-[#0068FF]' : 'bg-white text-[#16202E] border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF]' }}"
                 >
                     {{ $category->name }} ({{ $category->active_services_count }})
@@ -101,7 +101,7 @@
                 </p>
                 <div class="mt-4 flex items-center justify-center gap-3">
                     <a
-                        href="{{ route('home') }}#danh-sach-dich-vu"
+                        href="{{ route('home') }}#services"
                         class="inline-flex items-center px-4 py-2 text-sm font-semibold text-[#16202E] bg-white border border-[#E3E8EF] rounded-[8px] hover:border-[#0068FF]"
                     >
                         Xem tất cả dịch vụ
@@ -118,7 +118,7 @@
     </section>
 
     <!-- 4. How to Buy (3 Simple Steps) -->
-    <section id="cach-mua-hang" class="bg-[#F5F7FA] border-y border-[#E3E8EF]">
+    <section id="how-to-buy" class="bg-[#F5F7FA] border-y border-[#E3E8EF]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
             <h2 class="text-xl sm:text-2xl font-bold text-[#16202E]">
                 Cách mua tài khoản tại {{ $siteName }}
@@ -212,7 +212,7 @@
 
     <!-- 6. Frequently Asked Questions -->
     @if($faqs->isNotEmpty())
-        <section id="cau-hoi-thuong-gap" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
+        <section id="faq" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12">
             <h2 class="text-xl sm:text-2xl font-bold text-[#16202E] mb-4">
                 Câu hỏi thường gặp
             </h2>

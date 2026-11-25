@@ -34,8 +34,8 @@ class VictorShopFeatureTest extends TestCase
         $response->assertSee('Google Flow Veo3 Ultra');
         $response->assertSee('Liên hệ');
 
-        // Filter by category slug
-        $filterResponse = $this->get('/?nhom=lap-trinh');
+        // Filter by category slug (English query param ?category=...)
+        $filterResponse = $this->get('/?category=lap-trinh');
         $filterResponse->assertStatus(200);
         $filterResponse->assertSee('Cursor');
         $filterResponse->assertDontSee('Duolingo');
@@ -100,7 +100,7 @@ class VictorShopFeatureTest extends TestCase
             'sort_order' => 3,
         ]);
 
-        $response = $this->get('/dich-vu/chatgpt');
+        $response = $this->get('/services/chatgpt');
 
         $response->assertStatus(200);
         $response->assertSee('ChatGPT');
@@ -209,7 +209,7 @@ class VictorShopFeatureTest extends TestCase
     public function test_admin_authentication_and_middleware_protection(): void
     {
         // Guest redirected to admin login
-        $this->get('/quan-tri')->assertRedirect('/quan-tri/dang-nhap');
+        $this->get('/admin')->assertRedirect('/admin/login');
 
         // Non-admin user gets 403
         $normalUser = User::factory()->create([
@@ -219,12 +219,12 @@ class VictorShopFeatureTest extends TestCase
         ]);
 
         $this->actingAs($normalUser)
-            ->get('/quan-tri')
+            ->get('/admin')
             ->assertStatus(403);
 
-        // Non-admin cannot login via /quan-tri/dang-nhap
+        // Non-admin cannot login via /admin/login
         auth()->logout();
-        $this->post('/quan-tri/dang-nhap', [
+        $this->post('/admin/login', [
             'email' => 'user@victorshop.vn',
             'password' => 'Secret123!',
         ])->assertSessionHasErrors('email');
@@ -235,15 +235,15 @@ class VictorShopFeatureTest extends TestCase
             'password' => 'AdminPass123!',
         ]);
 
-        $loginResponse = $this->post('/quan-tri/dang-nhap', [
+        $loginResponse = $this->post('/admin/login', [
             'email' => 'admin@victorshop.vn',
             'password' => 'AdminPass123!',
         ]);
 
-        $loginResponse->assertRedirect('/quan-tri');
+        $loginResponse->assertRedirect('/admin');
         $this->assertAuthenticatedAs($admin);
 
-        $this->get('/quan-tri')
+        $this->get('/admin')
             ->assertStatus(200)
             ->assertSee('Tổng quan hoạt động');
     }
@@ -260,7 +260,7 @@ class VictorShopFeatureTest extends TestCase
         ]);
 
         // 1. Create service with raster PNG logo
-        $createResponse = $this->actingAs($admin)->post('/quan-tri/services', [
+        $createResponse = $this->actingAs($admin)->post('/admin/services', [
             'category_id' => $category->id,
             'name' => 'Canva Pro Team',
             'slug' => 'canva-pro-team',
@@ -364,7 +364,7 @@ class VictorShopFeatureTest extends TestCase
             ->assertSee('Canva Pro Team')
             ->assertSee('Từ 12.000đ');
 
-        $detailResponse = $this->get('/dich-vu/canva-pro-team');
+        $detailResponse = $this->get('/services/canva-pro-team');
         $detailResponse->assertStatus(200)
             ->assertSee('Canva Pro chính chủ 1 tháng BHF')
             ->assertSee('Còn lại: 79')
@@ -392,7 +392,7 @@ class VictorShopFeatureTest extends TestCase
         ]);
 
         // 1. Uploading SVG file with embedded script must be rejected by image validation
-        $svgUploadResponse = $this->actingAs($admin)->post('/quan-tri/services', [
+        $svgUploadResponse = $this->actingAs($admin)->post('/admin/services', [
             'category_id' => $category->id,
             'name' => 'Test SVG Block',
             'sort_order' => 1,
@@ -407,7 +407,7 @@ class VictorShopFeatureTest extends TestCase
         $serviceB = Service::query()->create(['category_id' => $category->id, 'name' => 'Service B', 'slug' => 'service-b']);
         $planOfB = ServicePlan::query()->create(['service_id' => $serviceB->id, 'tier' => 'pro', 'name' => 'Plan B']);
 
-        $mismatchedOrderResponse = $this->actingAs($admin)->post('/quan-tri/orders', [
+        $mismatchedOrderResponse = $this->actingAs($admin)->post('/admin/orders', [
             'customer_name' => 'Nguyen Van A',
             'customer_zalo' => '0901809114',
             'service_id' => $serviceA->id,
@@ -429,7 +429,7 @@ class VictorShopFeatureTest extends TestCase
             'note' => '@SUM(1+1)',
         ]);
 
-        $csvResponse = $this->actingAs($admin)->get('/quan-tri/orders/export-csv');
+        $csvResponse = $this->actingAs($admin)->get('/admin/orders/export-csv');
         $csvResponse->assertStatus(200);
         $csvContent = $csvResponse->streamedContent();
 

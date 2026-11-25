@@ -76,7 +76,7 @@
                                     @endif
                                     <div>
                                         <div class="font-semibold text-[#16202E]">{{ $service->name }}</div>
-                                        <div class="text-xs text-[#16202E]/60 font-mono">/dich-vu/{{ $service->slug }}</div>
+                                        <div class="text-xs text-[#16202E]/60 font-mono">/services/{{ $service->slug }}</div>
                                     </div>
                                 </div>
                             </td>

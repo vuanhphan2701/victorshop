@@ -16,13 +16,19 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Public Storefront Routes
+| Public Storefront Routes (English URLs)
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/dich-vu/{slug}', [ServiceController::class, 'show'])->name('services.show');
-Route::get('/chinh-sach-bao-hanh', [HomeController::class, 'policy'])->name('policy');
+Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('/warranty-policy', [HomeController::class, 'policy'])->name('policy');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Legacy Vietnamese URL redirects (301) so old bookmarks never 404
+Route::get('/dich-vu/{slug}', fn (string $slug) => redirect()->route('services.show', $slug, 301));
+Route::get('/chinh-sach-bao-hanh', fn () => redirect()->route('policy', [], 301));
+Route::get('/quan-tri', fn () => redirect('/admin', 301));
+Route::get('/quan-tri/dang-nhap', fn () => redirect('/admin/login', 301));
 
 Route::post('/go-zalo', [ZaloRedirectController::class, 'store'])
     ->middleware('throttle:go-zalo')
@@ -30,19 +36,19 @@ Route::post('/go-zalo', [ZaloRedirectController::class, 'store'])
 
 /*
 |--------------------------------------------------------------------------
-| Admin Panel Routes (/quan-tri)
+| Admin Panel Routes (/admin)
 |--------------------------------------------------------------------------
 */
-Route::prefix('quan-tri')->name('admin.')->group(function (): void {
+Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::middleware('guest')->group(function (): void {
-        Route::get('/dang-nhap', [AdminAuthController::class, 'showLoginForm'])->name('login');
-        Route::post('/dang-nhap', [AdminAuthController::class, 'login'])
+        Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [AdminAuthController::class, 'login'])
             ->middleware('throttle:admin-login')
             ->name('login.submit');
     });
 
     Route::middleware(['auth', 'is_admin'])->group(function (): void {
-        Route::post('/dang-xuat', [AdminAuthController::class, 'logout'])->name('logout');
+        Route::post('/logout', [AdminAuthController::class, 'logout'])->name('logout');
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         Route::resource('categories', AdminCategoryController::class)->except(['show']);

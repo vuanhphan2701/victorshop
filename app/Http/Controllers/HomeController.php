@@ -24,7 +24,7 @@ class HomeController extends Controller
         $settings = Setting::getAllCached();
 
         $search = trim((string) $request->query('q', ''));
-        $activeCategorySlug = trim((string) $request->query('nhom', ''));
+        $activeCategorySlug = trim((string) $request->query('category', $request->query('nhom', '')));
 
         $selectedCategory = null;
         if ($activeCategorySlug !== '') {

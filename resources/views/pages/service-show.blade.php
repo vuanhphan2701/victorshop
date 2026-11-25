@@ -23,7 +23,7 @@
             <a href="{{ route('home') }}" class="hover:text-[#0068FF]">Trang chủ</a>
             <span>/</span>
             @if($service->category)
-                <a href="{{ route('home', ['nhom' => $service->category->slug]) }}#danh-sach-dich-vu" class="hover:text-[#0068FF]">
+                <a href="{{ route('home', ['category' => $service->category->slug]) }}#services" class="hover:text-[#0068FF]">
                     {{ $service->category->name }}
                 </a>
                 <span>/</span>

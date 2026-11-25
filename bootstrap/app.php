@@ -19,8 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'is_admin' => EnsureUserIsAdmin::class,
         ]);
 
-        $middleware->redirectGuestsTo('/quan-tri/dang-nhap');
-        $middleware->redirectUsersTo('/quan-tri');
+        $middleware->redirectGuestsTo('/admin/login');
+        $middleware->redirectUsersTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

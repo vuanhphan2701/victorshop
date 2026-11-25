@@ -12,9 +12,9 @@
             </a>
 
             <!-- Search Form (Desktop & Tablet inline) -->
-            <form action="{{ route('home') }}#danh-sach-dich-vu" method="GET" class="order-3 w-full md:order-2 md:w-auto md:flex-1 md:max-w-md">
+            <form action="{{ route('home') }}#services" method="GET" class="order-3 w-full md:order-2 md:w-auto md:flex-1 md:max-w-md">
                 @if(!empty($activeCategorySlug))
-                    <input type="hidden" name="nhom" value="{{ $activeCategorySlug }}">
+                    <input type="hidden" name="category" value="{{ $activeCategorySlug }}">
                 @endif
                 <div class="relative flex items-center">
                     <label for="header-search-input" class="sr-only">Tìm dịch vụ</label>
