@@ -9,16 +9,24 @@
 @section('meta_description', "Tra cứu thông tin đơn hàng, ngày mua và thời hạn bảo hành tài khoản tại {$siteName} bằng Mã đơn hàng hoặc Số điện thoại Zalo.")
 
 @section('content')
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" class="text-xs sm:text-sm text-[#16202E]/70 mb-6 flex items-center gap-1.5">
-            <a href="{{ route('home') }}" class="hover:text-[#0068FF]">Trang chủ</a>
-            <span>/</span>
-            <span class="text-[#16202E] font-medium">Tra cứu đơn hàng & bảo hành</span>
-        </nav>
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
+        <!-- Search Box Card with Integrated Top Navigation -->
+        <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[12px] p-5 sm:p-7 mb-8">
+            <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#E3E8EF]">
+                <a
+                    href="{{ route('home') }}#services"
+                    class="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] hover:text-[#0068FF] rounded-[8px] transition-colors"
+                >
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Quay lại trang chủ</span>
+                </a>
+                <span class="px-3 py-1 text-xs font-semibold text-[#0068FF] bg-white border border-[#E3E8EF] rounded-[8px]">
+                    Hệ thống bảo hành điện tử
+                </span>
+            </div>
 
-        <!-- Search Box Card -->
-        <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[12px] p-6 sm:p-8 mb-8">
             <h1 class="text-2xl sm:text-3xl font-bold text-[#16202E]">
                 Tra cứu Đơn hàng & Thời hạn Bảo hành
             </h1>
