@@ -25,11 +25,11 @@ class ZaloLeadService
 
         if (! empty($validated['service_plan_id'])) {
             $plan = ServicePlan::query()
-                ->with('service')
+                ->with('service.category')
                 ->where('is_active', true)
                 ->find($validated['service_plan_id']);
 
-            if ($plan && $plan->service && $plan->service->is_active) {
+            if ($plan && $plan->service && $plan->service->is_active && (! $plan->service->category || $plan->service->category->is_active)) {
                 $service = $plan->service;
                 $duration = in_array($duration, [1, 3, 12], true) ? $duration : 1;
                 $priceAtClick = $plan->getPriceForDuration($duration);
@@ -40,6 +40,7 @@ class ZaloLeadService
         } elseif (! empty($validated['service_id'])) {
             $service = Service::query()
                 ->active()
+                ->whereHas('category', fn ($q) => $q->active())
                 ->find($validated['service_id']);
         }
 

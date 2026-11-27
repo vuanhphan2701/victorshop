@@ -73,15 +73,21 @@ class Order extends Model
     public static function generateUniqueCode(): string
     {
         $prefix = 'VS'.date('y');
-        $lastOrder = static::withTrashed()
+        $lastOrders = static::withTrashed()
             ->where('code', 'like', $prefix.'%')
-            ->orderByDesc('id')
-            ->first();
+            ->pluck('code');
 
-        $nextNumber = 1;
-        if ($lastOrder && preg_match('/^VS\d{2}(\d+)$/', $lastOrder->code, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
+        $maxNumber = 0;
+        foreach ($lastOrders as $existingCode) {
+            if (preg_match('/^VS\d{2}(\d+)$/', (string) $existingCode, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNumber) {
+                    $maxNumber = $num;
+                }
+            }
         }
+
+        $nextNumber = $maxNumber + 1;
 
         do {
             $code = $prefix.str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);

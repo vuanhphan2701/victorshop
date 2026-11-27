@@ -93,11 +93,32 @@ class ServicePlan extends Model
             return asset('storage/'.ltrim($this->image_path, '/'));
         }
 
-        if ($this->relationLoaded('service') && $this->service) {
-            return $this->service->logo_url;
+        return $this->service?->logo_url;
+    }
+
+    /**
+     * Safely decrement stock by 1 only when stock is finite and strictly greater than 0.
+     * Prevents race conditions or negative stock values.
+     */
+    public function safeDecrementStock(): bool
+    {
+        if ($this->stock === null || $this->stock <= 0) {
+            return false;
         }
 
-        return null;
+        $affected = static::query()
+            ->where('id', $this->id)
+            ->whereNotNull('stock')
+            ->where('stock', '>', 0)
+            ->decrement('stock');
+
+        if ($affected > 0) {
+            $this->stock = max(0, (int) $this->stock - 1);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**

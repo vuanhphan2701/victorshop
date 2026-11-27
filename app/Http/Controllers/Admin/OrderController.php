@@ -81,8 +81,7 @@ class OrderController extends Controller
 
         if ($request->boolean('decrement_stock') && ! empty($order->service_plan_id)) {
             $plan = ServicePlan::query()->find($order->service_plan_id);
-            if ($plan && $plan->stock !== null && $plan->stock > 0) {
-                $plan->decrement('stock');
+            if ($plan && $plan->safeDecrementStock()) {
                 CatalogCacheService::flushAll();
             }
         }
@@ -241,10 +240,10 @@ class OrderController extends Controller
                 $query->where('status', $status);
             })
             ->when($dateFrom !== '', function (Builder $query) use ($dateFrom): void {
-                $query->whereDate('purchased_at', '>=', $dateFrom);
+                $query->whereRaw('DATE(COALESCE(purchased_at, created_at)) >= ?', [$dateFrom]);
             })
             ->when($dateTo !== '', function (Builder $query) use ($dateTo): void {
-                $query->whereDate('purchased_at', '<=', $dateTo);
+                $query->whereRaw('DATE(COALESCE(purchased_at, created_at)) <= ?', [$dateTo]);
             })
             ->ordered();
     }
@@ -256,17 +255,20 @@ class OrderController extends Controller
     protected function syncStatusTimestamps(array $data, ?Order $existing = null): array
     {
         $status = $data['status'] ?? $existing?->status;
+        $referenceTime = ! empty($data['purchased_at'])
+            ? $data['purchased_at']
+            : ($existing?->purchased_at ?? now());
 
         if ($status === Order::STATUS_PAID && empty($existing?->paid_at)) {
-            $data['paid_at'] = now();
+            $data['paid_at'] = $referenceTime;
         }
 
         if ($status === Order::STATUS_DELIVERED) {
             if (empty($existing?->paid_at)) {
-                $data['paid_at'] = now();
+                $data['paid_at'] = $referenceTime;
             }
             if (empty($existing?->delivered_at)) {
-                $data['delivered_at'] = now();
+                $data['delivered_at'] = $referenceTime;
             }
         }
 

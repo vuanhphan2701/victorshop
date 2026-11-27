@@ -231,8 +231,7 @@ class ServiceController extends Controller
             'delivered_at' => $purchasedAt,
         ]);
 
-        if (! empty($validated['decrement_stock']) && $plan->stock !== null && $plan->stock > 0) {
-            $plan->decrement('stock');
+        if (! empty($validated['decrement_stock']) && $plan->safeDecrementStock()) {
             CatalogCacheService::flushAll();
         }
 
