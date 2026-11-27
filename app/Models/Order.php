@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class Order extends Model
 {
@@ -120,5 +121,78 @@ class Order extends Model
     public function getStatusLabelAttribute(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    /**
+     * Return privacy-masked customer name for public order lookup (e.g. "Anh Minh" -> "An* ***h").
+     */
+    public function getMaskedCustomerNameAttribute(): string
+    {
+        $name = trim((string) $this->customer_name);
+        $len = mb_strlen($name, 'UTF-8');
+        if ($len <= 2) {
+            return mb_substr($name, 0, 1, 'UTF-8').'*';
+        }
+
+        return mb_substr($name, 0, 2, 'UTF-8').str_repeat('*', min(5, $len - 2)).mb_substr($name, -1, 1, 'UTF-8');
+    }
+
+    /**
+     * Return privacy-masked Zalo / phone number (e.g. "0988776655" -> "098****655").
+     */
+    public function getMaskedCustomerZaloAttribute(): string
+    {
+        $zalo = trim((string) $this->customer_zalo);
+        $digits = preg_replace('/[^0-9]/', '', $zalo) ?? '';
+        if (strlen($digits) >= 7) {
+            return substr($digits, 0, 3).'****'.substr($digits, -3);
+        }
+
+        return 'Đã xác thực';
+    }
+
+    /**
+     * Calculate estimated warranty / package expiration date based on purchased_at and plan duration.
+     */
+    public function getExpiresAtAttribute(): ?Carbon
+    {
+        $start = $this->purchased_at ?? $this->created_at;
+        if (! $start) {
+            return null;
+        }
+
+        $label = mb_strtolower((string) ($this->servicePlan?->duration_label ?? ''), 'UTF-8');
+        if ($label !== '') {
+            if (str_contains($label, 'vĩnh viễn') || str_contains($label, 'trọn đời')) {
+                return null;
+            }
+            if (preg_match('/(\d+)\s*ngày/u', $label, $m)) {
+                return $start->copy()->addDays((int) $m[1]);
+            }
+            if (preg_match('/(\d+)\s*tháng/u', $label, $m)) {
+                return $start->copy()->addMonths((int) $m[1]);
+            }
+            if (preg_match('/(\d+)\s*năm/u', $label, $m)) {
+                return $start->copy()->addYears((int) $m[1]);
+            }
+        }
+
+        $months = max(1, (int) ($this->duration_months ?: 1));
+
+        return $start->copy()->addMonths($months);
+    }
+
+    public function isWarrantyActive(): bool
+    {
+        if ($this->status === self::STATUS_CANCELLED) {
+            return false;
+        }
+
+        $expiresAt = $this->expires_at;
+        if ($expiresAt === null) {
+            return true;
+        }
+
+        return $expiresAt->endOfDay()->isFuture();
     }
 }

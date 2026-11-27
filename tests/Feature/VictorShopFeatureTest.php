@@ -705,4 +705,59 @@ class VictorShopFeatureTest extends TestCase
         $this->assertSoftDeleted('services', ['id' => $cursor->id]);
         $this->assertSame('0988888888', Setting::getValue('zalo_phone'));
     }
+
+    public function test_public_order_lookup_finds_order_by_code_or_phone_and_masks_sensitive_data(): void
+    {
+        $category = Category::query()->create(['name' => 'Thiết kế', 'slug' => 'thiet-ke', 'is_active' => true]);
+        $service = Service::query()->create(['category_id' => $category->id, 'name' => 'Adobe', 'slug' => 'adobe', 'is_active' => true]);
+        $plan = ServicePlan::query()->create([
+            'service_id' => $service->id,
+            'name' => 'Adobe All Apps 30 ngày',
+            'duration_label' => '30 ngày',
+            'warranty_label' => 'BHF',
+            'price_1m' => 250000,
+            'is_active' => true,
+        ]);
+
+        Order::query()->create([
+            'code' => 'VS269999',
+            'customer_name' => 'Nguyễn Văn Minh',
+            'customer_zalo' => '0987654321',
+            'service_id' => $service->id,
+            'service_plan_id' => $plan->id,
+            'duration_months' => 1,
+            'price' => 250000,
+            'status' => Order::STATUS_DELIVERED,
+            'purchased_at' => now()->subDays(5),
+            'note' => 'SECRET_ADMIN_PASSWORD_NOTE_123',
+        ]);
+
+        // 1. Lookup by Order Code
+        $byCode = $this->get('/order-lookup?q=VS269999');
+        $byCode->assertStatus(200)
+            ->assertSee('VS269999')
+            ->assertSee('Adobe All Apps 30 ngày')
+            ->assertSee('Đang trong hạn bảo hành')
+            ->assertSee('098****321')
+            ->assertDontSee('0987654321')
+            ->assertDontSee('SECRET_ADMIN_PASSWORD_NOTE_123');
+
+        // 2. Lookup by full Zalo Phone
+        $byPhone = $this->get('/order-lookup?q=0987654321');
+        $byPhone->assertStatus(200)
+            ->assertSee('VS269999')
+            ->assertDontSee('SECRET_ADMIN_PASSWORD_NOTE_123');
+
+        // 3. Short partial query must not leak orders
+        $shortQuery = $this->get('/order-lookup?q=098');
+        $shortQuery->assertStatus(200)
+            ->assertDontSee('VS269999')
+            ->assertSee('Vui lòng nhập đầy đủ Mã đơn hàng');
+
+        // 4. Service detail page renders the terminology glossary and Zalo modal
+        $this->get('/services/adobe')
+            ->assertStatus(200)
+            ->assertSee('Giải thích nhanh các ký hiệu trên gói dịch vụ')
+            ->assertSee('vs-zalo-modal');
+    }
 }

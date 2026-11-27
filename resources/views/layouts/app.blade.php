@@ -59,5 +59,9 @@
     @include('partials.floating-zalo', [
         'zaloPhone' => $zaloPhone,
     ])
+
+    @include('partials.zalo-checkout-modal', [
+        'zaloPhone' => $zaloPhone,
+    ])
 </body>
 </html>

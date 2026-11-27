@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderLookupController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\ZaloRedirectController;
@@ -21,11 +22,15 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('/order-lookup', [OrderLookupController::class, 'index'])
+    ->middleware('throttle:30,1')
+    ->name('orders.lookup');
 Route::get('/warranty-policy', [HomeController::class, 'policy'])->name('policy');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Legacy Vietnamese URL redirects (301) so old bookmarks never 404
 Route::get('/dich-vu/{slug}', fn (string $slug) => redirect()->route('services.show', $slug, 301));
+Route::get('/tra-cuu-don-hang', fn () => redirect()->route('orders.lookup', request()->query(), 301));
 Route::get('/chinh-sach-bao-hanh', fn () => redirect()->route('policy', [], 301));
 Route::get('/quan-tri', fn () => redirect('/admin', 301));
 Route::get('/quan-tri/dang-nhap', fn () => redirect('/admin/login', 301));

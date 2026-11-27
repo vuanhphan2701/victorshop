@@ -35,8 +35,12 @@
                 </div>
             </form>
 
-            <!-- Right CTA: Nhắn Zalo -->
-            <div class="order-2 md:order-3 flex items-center gap-3">
+            <!-- Right CTA: Tra cứu đơn + Bảo hành + Nhắn Zalo -->
+            <div class="order-2 md:order-3 flex items-center gap-3.5">
+                <a href="{{ route('orders.lookup') }}" class="text-xs sm:text-sm font-semibold text-[#16202E]/85 hover:text-[#0068FF] transition-colors">
+                    Tra cứu đơn
+                </a>
+
                 <a href="{{ route('policy') }}" class="hidden sm:inline-block text-sm font-medium text-[#16202E]/80 hover:text-[#0068FF] transition-colors">
                     Bảo hành
                 </a>

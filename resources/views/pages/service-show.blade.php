@@ -103,7 +103,7 @@
                 </p>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
                 @foreach($plans as $plan)
                     <x-plan-card
                         :plan="$plan"
@@ -113,6 +113,44 @@
                 @endforeach
             </div>
         @endif
+
+        <!-- Quick Terminology & Warranty Glossary for normal users -->
+        <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[12px] p-4 sm:p-5 mb-10">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-xs sm:text-sm font-bold text-[#16202E] uppercase tracking-wider">
+                    Giải thích nhanh các ký hiệu trên gói dịch vụ
+                </h3>
+                <a href="{{ route('orders.lookup') }}" class="text-xs font-semibold text-[#0068FF] hover:underline">
+                    Đã mua hàng? Tra cứu thời hạn bảo hành tại đây →
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#16202E]/85">
+                <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-3">
+                    <span class="font-bold text-[#0068FF]">BHF (Bảo hành Full):</span>
+                    <p class="mt-1 text-[#16202E]/75 leading-relaxed">
+                        Bảo hành 1 đổi 1 trọn vẹn suốt toàn bộ thời gian của gói bạn đã đăng ký.
+                    </p>
+                </div>
+                <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-3">
+                    <span class="font-bold text-[#0068FF]">BH theo ngày / KBH:</span>
+                    <p class="mt-1 text-[#16202E]/75 leading-relaxed">
+                        <strong>BH X ngày</strong>: Bảo hành đúng số ngày ghi trên gói. <strong>BH Login / KBH</strong>: Bảo hành đăng nhập thành công lần đầu.
+                    </p>
+                </div>
+                <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-3">
+                    <span class="font-bold text-[#0068FF]">Nâng cấp Chính chủ:</span>
+                    <p class="mt-1 text-[#16202E]/75 leading-relaxed">
+                        Kích hoạt gói bản quyền trực tiếp trên tài khoản / Email cá nhân của bạn.
+                    </p>
+                </div>
+                <div class="bg-white border border-[#E3E8EF] rounded-[8px] p-3">
+                    <span class="font-bold text-[#0068FF]">Gói Slot / Cấp sẵn:</span>
+                    <p class="mt-1 text-[#16202E]/75 leading-relaxed">
+                        Shop cấp sẵn tài khoản hoặc mời bạn tham gia vào nhóm (Team/Family/Workspace) bản quyền.
+                    </p>
+                </div>
+            </div>
+        </div>
 
         <!-- Detailed Description & Warranty Notice -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

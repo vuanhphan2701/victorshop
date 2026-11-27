@@ -119,7 +119,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Intercept all POST /go-zalo forms
+    // 4. Zalo Checkout Confirmation Modal + Intercept all POST /go-zalo forms
+    const zaloModal = document.getElementById('vs-zalo-modal');
+    const zaloModalMessage = document.getElementById('vs-zalo-modal-message');
+    const zaloModalPhone = document.getElementById('vs-zalo-modal-phone');
+    const zaloOpenLink = document.getElementById('vs-zalo-open-link');
+    const zaloQrImg = document.getElementById('vs-zalo-qr-img');
+    const zaloCopyBtn = document.getElementById('vs-zalo-copy-btn');
+    const zaloCopyStatus = document.getElementById('vs-zalo-copy-status');
+
+    const openZaloModal = ({ message, zaloUrl, zaloPhone, copied }) => {
+        if (!zaloModal) {
+            window.open(zaloUrl, '_blank');
+            return;
+        }
+
+        if (zaloModalMessage) {
+            zaloModalMessage.value = message || 'Chào VictorShop, mình cần tư vấn mua gói dịch vụ tài khoản số.';
+        }
+        if (zaloModalPhone && zaloPhone) {
+            zaloModalPhone.textContent = zaloPhone;
+        }
+        if (zaloOpenLink && zaloUrl) {
+            zaloOpenLink.href = zaloUrl;
+        }
+        if (zaloQrImg && zaloUrl) {
+            zaloQrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=${encodeURIComponent(zaloUrl)}`;
+        }
+        if (zaloCopyStatus) {
+            zaloCopyStatus.textContent = copied ? '✓ Đã tự động sao chép tin nhắn' : 'Hãy bấm "Sao chép lại" bên dưới';
+        }
+
+        zaloModal.classList.remove('hidden');
+        zaloModal.classList.add('flex');
+    };
+
+    const closeZaloModal = () => {
+        if (!zaloModal) return;
+        zaloModal.classList.add('hidden');
+        zaloModal.classList.remove('flex');
+    };
+
+    document.querySelectorAll('[data-close-zalo-modal]').forEach((btn) => {
+        btn.addEventListener('click', closeZaloModal);
+    });
+
+    if (zaloModal) {
+        zaloModal.addEventListener('click', (event) => {
+            if (event.target === zaloModal) {
+                closeZaloModal();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeZaloModal();
+        }
+    });
+
+    if (zaloCopyBtn && zaloModalMessage) {
+        zaloCopyBtn.addEventListener('click', async () => {
+            const ok = await copyToClipboard(zaloModalMessage.value);
+            if (zaloCopyStatus) {
+                zaloCopyStatus.textContent = ok ? '✓ Đã sao chép thành công!' : 'Không thể sao chép tự động';
+            }
+            showToast('Đã sao chép nội dung tin nhắn vào bộ nhớ tạm.');
+        });
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const utmSource = urlParams.get('utm_source') || '';
     const utmCampaign = urlParams.get('utm_campaign') || '';
@@ -148,8 +216,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 formData.set('referrer', document.referrer || window.location.href);
             }
 
-            const zaloTab = window.open('about:blank', '_blank');
-
             try {
                 const response = await fetch(form.action, {
                     method: 'POST',
@@ -162,7 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (response.status === 429) {
-                    if (zaloTab) zaloTab.close();
                     showToast('Bạn thao tác quá nhanh. Vui lòng đợi ít giây rồi thử lại.');
                     return;
                 }
@@ -172,26 +237,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const data = await response.json();
-                const copied = await copyToClipboard(data.message || '');
-
-                if (copied && data.message) {
-                    showToast(`Đã sao chép tin nhắn: "${data.message}". Hãy dán vào khung chat Zalo.`);
-                }
-
+                const message = data.message || 'Chào VictorShop, mình cần tư vấn mua gói dịch vụ tài khoản số.';
                 const targetUrl = data.zalo_url || 'https://zalo.me/0901809114';
-                if (zaloTab) {
-                    zaloTab.location.href = targetUrl;
-                } else {
-                    window.location.href = targetUrl;
-                }
+                const targetPhone = data.zalo_phone || '0901809114';
+                const copied = await copyToClipboard(message);
+
+                openZaloModal({
+                    message,
+                    zaloUrl: targetUrl,
+                    zaloPhone: targetPhone,
+                    copied,
+                });
             } catch (_) {
                 const fallbackPhone = form.getAttribute('data-fallback-zalo') || '0901809114';
                 const fallbackUrl = `https://zalo.me/${fallbackPhone}`;
-                if (zaloTab) {
-                    zaloTab.location.href = fallbackUrl;
-                } else {
-                    window.location.href = fallbackUrl;
-                }
+                openZaloModal({
+                    message: 'Chào VictorShop, mình cần tư vấn mua gói dịch vụ tài khoản số.',
+                    zaloUrl: fallbackUrl,
+                    zaloPhone: fallbackPhone,
+                    copied: false,
+                });
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;

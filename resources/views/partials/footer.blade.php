@@ -28,6 +28,11 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('orders.lookup') }}" class="hover:text-[#0068FF] transition-colors font-medium text-[#16202E]">
+                            Tra cứu đơn hàng & thời hạn bảo hành
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('home') }}#how-to-buy" class="hover:text-[#0068FF] transition-colors">
                             Hướng dẫn mua hàng qua Zalo
                         </a>
