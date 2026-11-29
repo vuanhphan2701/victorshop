@@ -231,13 +231,11 @@ class ServiceController extends Controller
             'note' => $validated['note'] ?? null,
             'purchased_at' => $purchasedAt,
             'expires_at' => $expiresAt,
+            'no_warranty' => ! empty($validated['no_warranty']),
+            'source' => $validated['source'] ?? null,
             'paid_at' => $purchasedAt,
             'delivered_at' => $purchasedAt,
         ]);
-
-        if (! empty($validated['decrement_stock']) && $plan->safeDecrementStock()) {
-            CatalogCacheService::flushAll();
-        }
 
         return redirect()
             ->to(route('admin.services.edit', $service).'#plan-buyers-'.$plan->id)

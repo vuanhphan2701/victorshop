@@ -540,16 +540,7 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                                    @if($plan->stock !== null && $plan->stock > 0)
-                                        <label class="inline-flex items-center gap-1.5 text-xs text-[#16202E]/80 cursor-pointer">
-                                            <input type="checkbox" name="decrement_stock" value="1" checked>
-                                            <span>Tự động trừ 1 số lượng tồn kho của gói này (còn {{ $plan->stock - 1 }})</span>
-                                        </label>
-                                    @else
-                                        <span></span>
-                                    @endif
-
+                                <div class="mt-2.5 flex items-center justify-end">
                                     <button
                                         type="submit"
                                         class="h-8 px-4 text-xs font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[6px] cursor-pointer"

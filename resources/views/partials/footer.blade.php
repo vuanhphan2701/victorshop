@@ -55,9 +55,6 @@
                 <h2 class="text-sm font-semibold text-[#16202E] uppercase tracking-wider mb-3">
                     Liên hệ mua hàng & Bảo hành
                 </h2>
-                <p class="text-sm text-[#16202E]/80 mb-2">
-                    Zalo hỗ trợ trực tiếp: <strong class="text-[#16202E]">{{ $zaloPhone ?? '0901809114' }}</strong>
-                </p>
                 <p class="text-sm text-[#16202E]/75 mb-4">
                     Giờ làm việc: {{ \App\Models\Setting::getValue('contact_hours', '08:00 - 23:00 (Tất cả các ngày trong tuần)') }}
                 </p>

@@ -38,6 +38,7 @@ class OrderController extends Controller
             'orders' => $orders,
             'services' => $services,
             'statuses' => Order::STATUSES,
+            'sources' => Order::SOURCES,
             'summary' => [
                 'total_spent' => $totalSpent,
                 'total_received' => $totalReceived,
@@ -49,6 +50,7 @@ class OrderController extends Controller
                 'service_id' => $request->integer('service_id'),
                 'service_plan_id' => $request->integer('service_plan_id'),
                 'status' => (string) $request->query('status', ''),
+                'source' => (string) $request->query('source', ''),
                 'date_from' => (string) $request->query('date_from', ''),
                 'date_to' => (string) $request->query('date_to', ''),
             ],
@@ -80,28 +82,25 @@ class OrderController extends Controller
                 'price' => $preselectedPrice,
                 'purchased_at' => now(),
                 'expires_at' => now()->addMonth(),
+                'no_warranty' => false,
+                'source' => null,
             ]),
             'services' => $services,
             'statuses' => Order::STATUSES,
+            'sources' => Order::SOURCES,
         ]);
     }
 
     public function store(OrderRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['decrement_stock']);
+        $data = $request->validated();
+        $data['status'] = Order::STATUS_DELIVERED;
         if (empty($data['purchased_at'])) {
             $data['purchased_at'] = now();
         }
         $data = $this->syncStatusTimestamps($data);
 
         $order = Order::query()->create($data);
-
-        if ($request->boolean('decrement_stock') && ! empty($order->service_plan_id)) {
-            $plan = ServicePlan::query()->find($order->service_plan_id);
-            if ($plan && $plan->safeDecrementStock()) {
-                CatalogCacheService::flushAll();
-            }
-        }
 
         return redirect()
             ->route('admin.orders.index')
@@ -116,14 +115,18 @@ class OrderController extends Controller
             'order' => $order,
             'services' => $services,
             'statuses' => Order::STATUSES,
+            'sources' => Order::SOURCES,
         ]);
     }
 
     public function update(OrderRequest $request, Order $order): RedirectResponse
     {
-        $data = $request->safe()->except(['decrement_stock']);
+        $data = $request->validated();
         if (empty($data['code'])) {
             $data['code'] = $order->code;
+        }
+        if (empty($data['status'])) {
+            $data['status'] = $order->status ?: Order::STATUS_DELIVERED;
         }
         if (empty($data['purchased_at'])) {
             $data['purchased_at'] = $order->purchased_at ?? $order->created_at ?? now();
@@ -177,6 +180,8 @@ class OrderController extends Controller
                 'Số Zalo / Liên hệ',
                 'Dịch vụ',
                 'Gói đã mua',
+                'Nguồn nhập',
+                'Bảo hành',
                 'Thời hạn',
                 'Giá gốc (VNĐ)',
                 'Giá bán (VNĐ)',
@@ -198,6 +203,8 @@ class OrderController extends Controller
                     $this->sanitizeCsvCell($order->customer_zalo),
                     $this->sanitizeCsvCell($order->service?->name ?? ''),
                     $this->sanitizeCsvCell($order->servicePlan?->name ?? ''),
+                    $this->sanitizeCsvCell($order->source ?? ''),
+                    $order->no_warranty ? 'Không bảo hành' : 'Có bảo hành',
                     $expiresTime,
                     $order->cost_price,
                     $order->price,
@@ -239,6 +246,7 @@ class OrderController extends Controller
         $serviceId = $request->integer('service_id');
         $servicePlanId = $request->integer('service_plan_id');
         $status = trim((string) $request->query('status', ''));
+        $source = trim((string) $request->query('source', ''));
         $dateFrom = trim((string) $request->query('date_from', ''));
         $dateTo = trim((string) $request->query('date_to', ''));
 
@@ -260,6 +268,9 @@ class OrderController extends Controller
             })
             ->when($status !== '' && array_key_exists($status, Order::STATUSES), function (Builder $query) use ($status): void {
                 $query->where('status', $status);
+            })
+            ->when($source !== '' && array_key_exists($source, Order::SOURCES), function (Builder $query) use ($source): void {
+                $query->where('source', $source);
             })
             ->when($dateFrom !== '', function (Builder $query) use ($dateFrom): void {
                 $query->whereRaw('DATE(COALESCE(purchased_at, created_at)) >= ?', [$dateFrom]);

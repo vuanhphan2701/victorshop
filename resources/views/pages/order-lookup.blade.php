@@ -80,7 +80,7 @@
                                 </div>
 
                                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#16202E]/75">
-                                    <span>Khách: <strong class="text-[#16202E]">{{ $order->masked_customer_name }}</strong> ({{ $order->masked_customer_zalo }})</span>
+                                    <span>Khách: <strong class="text-[#16202E]">{{ $order->customer_name }}</strong>@if(!empty($order->customer_zalo)) ({{ $order->masked_customer_zalo }})@endif</span>
                                     <span>Giá: <strong class="text-[#16202E]">{{ $order->formatted_price }}</strong></span>
                                     <span>Mua ngày: <strong class="text-[#16202E]">{{ $purchasedDate?->format('d/m/Y') }}</strong></span>
                                     @if($expiresAt)
@@ -93,6 +93,10 @@
                                 @if($order->status === \App\Models\Order::STATUS_CANCELLED)
                                     <span class="px-2.5 py-1 text-xs font-semibold text-[#16202E]/60 bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px]">
                                         Đã hủy
+                                    </span>
+                                @elseif($order->no_warranty)
+                                    <span class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-300 rounded-[6px]">
+                                        Không bảo hành
                                     </span>
                                 @elseif($isActiveWarranty)
                                     <span class="px-2.5 py-1 text-xs font-semibold text-[#0068FF] bg-[#F5F7FA] border border-[#0068FF] rounded-[6px]">

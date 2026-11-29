@@ -56,13 +56,13 @@
                 </div>
 
                 <div>
-                    <label for="customer_zalo" class="block text-sm font-medium text-[#16202E] mb-1">Số điện thoại / Zalo khách *</label>
+                    <label for="customer_zalo" class="block text-sm font-medium text-[#16202E] mb-1">Số điện thoại / Zalo khách</label>
                     <input
                         id="customer_zalo"
                         type="text"
                         name="customer_zalo"
                         value="{{ old('customer_zalo', $order->customer_zalo) }}"
-                        required
+                        placeholder="Không bắt buộc"
                         class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
                 </div>
@@ -109,7 +109,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                     <label for="purchased_at" class="block text-sm font-medium text-[#16202E] mb-1">Thời gian đã mua *</label>
                     <input
@@ -129,6 +129,7 @@
                         type="date"
                         name="expires_at"
                         value="{{ old('expires_at', $defaultExpiresAt) }}"
+                        min="{{ old('purchased_at', $defaultPurchasedAt) }}"
                         required
                         class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
@@ -160,26 +161,41 @@
                         class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-[#0068FF]"
                     >
                 </div>
+            </div>
 
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
-                    <label for="status" class="block text-sm font-medium text-[#16202E] mb-1">Trạng thái *</label>
+                    <label for="source" class="block text-sm font-medium text-[#16202E] mb-1">Nguồn nhập</label>
                     <select
-                        id="status"
-                        name="status"
-                        required
+                        id="source"
+                        name="source"
                         class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
-                        @foreach($statuses as $stKey => $stLabel)
-                            <option value="{{ $stKey }}" {{ old('status', $order->status ?? 'delivered') === $stKey ? 'selected' : '' }}>
-                                {{ $stLabel }}
+                        <option value="">-- Chưa chọn nguồn --</option>
+                        @foreach($sources as $srcKey => $srcLabel)
+                            <option value="{{ $srcKey }}" {{ old('source', $order->source) === $srcKey ? 'selected' : '' }}>
+                                {{ $srcLabel }}
                             </option>
                         @endforeach
                     </select>
                 </div>
+
+                <div class="h-10 flex items-center">
+                    <label class="inline-flex items-center gap-2.5 text-sm font-medium text-[#16202E] cursor-pointer select-none px-3.5 h-10 w-full bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px]">
+                        <input
+                            type="checkbox"
+                            name="no_warranty"
+                            value="1"
+                            {{ old('no_warranty', $order->no_warranty ?? false) ? 'checked' : '' }}
+                            class="rounded border-[#E3E8EF] text-[#0068FF]"
+                        >
+                        <span>Không bảo hành</span>
+                    </label>
+                </div>
             </div>
 
             <div>
-                <label for="note" class="block text-sm font-medium text-[#16202E] mb-1">Ghi chú thủ công (Tài khoản bàn giao / Email khách / Bảo hành)</label>
+                <label for="note" class="block text-sm font-medium text-[#16202E] mb-1">Ghi chú thủ công</label>
                 <textarea
                     id="note"
                     name="note"
@@ -188,15 +204,6 @@
                     class="w-full p-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                 >{{ old('note', $order->note) }}</textarea>
             </div>
-
-            @if(!$isEdit)
-                <div>
-                    <label class="inline-flex items-center gap-2 text-sm text-[#16202E] cursor-pointer">
-                        <input type="checkbox" name="decrement_stock" value="1" checked>
-                        <span>Tự động trừ 1 số lượng tồn kho của gói đã chọn (nếu gói có giới hạn số lượng)</span>
-                    </label>
-                </div>
-            @endif
 
             <div class="pt-4 border-t border-[#E3E8EF] flex items-center gap-3">
                 <button type="submit" class="h-10 px-5 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer">
@@ -208,4 +215,57 @@
             </div>
         </form>
     </div>
+
+    <script>
+        (function () {
+            const serviceSelect = document.getElementById('service_id');
+            const planSelect = document.getElementById('service_plan_id');
+            const purchasedInput = document.getElementById('purchased_at');
+            const expiresInput = document.getElementById('expires_at');
+
+            if (serviceSelect && planSelect) {
+                const allPlanOptions = Array.from(planSelect.querySelectorAll('option[data-service-id]'));
+
+                function filterPlansByService() {
+                    const selectedServiceId = serviceSelect.value;
+                    const currentPlanId = planSelect.value;
+                    let currentStillValid = false;
+
+                    // Remove all plan options except the first placeholder
+                    while (planSelect.options.length > 1) {
+                        planSelect.remove(1);
+                    }
+
+                    if (selectedServiceId) {
+                        allPlanOptions.forEach(function (opt) {
+                            if (opt.getAttribute('data-service-id') === selectedServiceId) {
+                                planSelect.appendChild(opt);
+                                if (opt.value === currentPlanId) {
+                                    currentStillValid = true;
+                                }
+                            }
+                        });
+                    }
+
+                    planSelect.value = currentStillValid ? currentPlanId : '';
+                }
+
+                filterPlansByService();
+                serviceSelect.addEventListener('change', filterPlansByService);
+            }
+
+            if (purchasedInput && expiresInput) {
+                function syncMinExpiryDate() {
+                    if (purchasedInput.value) {
+                        expiresInput.min = purchasedInput.value;
+                        if (expiresInput.value && expiresInput.value < purchasedInput.value) {
+                            expiresInput.value = purchasedInput.value;
+                        }
+                    }
+                }
+
+                purchasedInput.addEventListener('change', syncMinExpiryDate);
+            }
+        })();
+    </script>
 @endsection

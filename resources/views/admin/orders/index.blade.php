@@ -6,7 +6,6 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-[#16202E]">Quản lý Mã đơn & Người đã mua</h1>
-            <p class="text-sm text-[#16202E]/70">Tra cứu theo mã đơn, người mua, thời gian đã mua, lọc theo từng dịch vụ/gói và xuất báo cáo CSV.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('admin.orders.export-csv', request()->query()) }}" class="inline-flex items-center h-10 px-4 text-sm font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px]">
@@ -21,23 +20,20 @@
     <!-- Admin-only Financial Summary Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã chi (Giá gốc)</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã chi</p>
             <p class="text-2xl font-bold text-amber-700 mt-1.5">{{ number_format($summary['total_spent'], 0, ',', '.') }}đ</p>
-            <p class="text-xs text-[#16202E]/60 mt-1">Tính trên {{ number_format($summary['orders_count']) }} đơn (không tính đơn hủy)</p>
         </div>
 
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã nhận (Giá bán)</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã nhận</p>
             <p class="text-2xl font-bold text-[#0068FF] mt-1.5">{{ number_format($summary['total_received'], 0, ',', '.') }}đ</p>
-            <p class="text-xs text-[#16202E]/60 mt-1">Tổng giá bán thu về theo bộ lọc hiện tại</p>
         </div>
 
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
-            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Doanh thu (Lợi nhuận thực)</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Doanh thu</p>
             <p class="text-2xl font-bold {{ $summary['total_profit'] >= 0 ? 'text-emerald-600' : 'text-red-600' }} mt-1.5">
                 {{ $summary['total_profit'] < 0 ? '-' : '' }}{{ number_format(abs($summary['total_profit']), 0, ',', '.') }}đ
             </p>
-            <p class="text-xs text-[#16202E]/60 mt-1">Tổng đã nhận − Tổng đã chi (chỉ Admin thấy)</p>
         </div>
     </div>
 
@@ -60,10 +56,10 @@
             @endforeach
         </select>
 
-        <select name="status" class="h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none">
-            <option value="">Tất cả trạng thái</option>
-            @foreach($statuses as $key => $label)
-                <option value="{{ $key }}" {{ $filters['status'] === $key ? 'selected' : '' }}>{{ $label }}</option>
+        <select name="source" class="h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none">
+            <option value="">Tất cả nguồn</option>
+            @foreach($sources as $srcKey => $srcLabel)
+                <option value="{{ $srcKey }}" {{ ($filters['source'] ?? '') === $srcKey ? 'selected' : '' }}>{{ $srcLabel }}</option>
             @endforeach
         </select>
 
@@ -87,7 +83,7 @@
             <button type="submit" class="h-10 px-4 text-sm font-semibold text-white bg-[#0068FF] hover:bg-[#0055D4] rounded-[8px] cursor-pointer flex-1">
                 Lọc đơn
             </button>
-            @if($filters['q'] !== '' || $filters['service_id'] > 0 || $filters['service_plan_id'] > 0 || $filters['status'] !== '' || $filters['date_from'] !== '' || $filters['date_to'] !== '')
+            @if($filters['q'] !== '' || $filters['service_id'] > 0 || $filters['service_plan_id'] > 0 || ($filters['source'] ?? '') !== '' || $filters['date_from'] !== '' || $filters['date_to'] !== '')
                 <a href="{{ route('admin.orders.index') }}" class="h-10 px-3 inline-flex items-center text-xs font-medium text-[#0068FF] hover:underline">
                     Xóa
                 </a>
@@ -108,7 +104,6 @@
                         <th class="py-3 px-4">Thời hạn</th>
                         <th class="py-3 px-4">Giá gốc / Giá bán / Lãi</th>
                         <th class="py-3 px-4">Ghi chú</th>
-                        <th class="py-3 px-4">Trạng thái</th>
                         <th class="py-3 px-4 text-right">Thao tác</th>
                     </tr>
                 </thead>
@@ -120,19 +115,31 @@
                             </td>
                             <td class="py-3 px-4">
                                 <div class="font-semibold text-[#16202E]">{{ $order->customer_name }}</div>
-                                <div class="text-xs text-[#16202E]/70">Zalo: {{ $order->customer_zalo }}</div>
+                                @if(!empty($order->customer_zalo))
+                                    <div class="text-xs text-[#16202E]/70">Zalo: {{ $order->customer_zalo }}</div>
+                                @endif
                             </td>
                             <td class="py-3 px-4">
                                 <div class="font-medium text-[#16202E]">{{ $order->service?->name ?? '—' }}</div>
                                 <div class="text-xs text-[#16202E]/70">
                                     {{ $order->servicePlan?->name ?? 'Tùy chọn' }}
                                 </div>
+                                @if($order->source)
+                                    <span class="inline-block mt-1 px-2 py-0.5 text-[11px] font-medium text-[#16202E]/80 bg-[#F5F7FA] border border-[#E3E8EF] rounded-[4px]">
+                                        Nguồn: {{ $order->source }}
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3 px-4 text-xs font-medium text-[#16202E] whitespace-nowrap">
                                 {{ ($order->purchased_at ?? $order->created_at)?->format('d/m/Y') }}
                             </td>
                             <td class="py-3 px-4 text-xs font-medium text-[#16202E] whitespace-nowrap">
-                                {{ $order->expires_at ? $order->expires_at->format('d/m/Y') : '—' }}
+                                <div>{{ $order->expires_at ? $order->expires_at->format('d/m/Y') : '—' }}</div>
+                                @if($order->no_warranty)
+                                    <span class="inline-block mt-1 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-[4px]">
+                                        Không bảo hành
+                                    </span>
+                                @endif
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
                                 <div class="text-xs text-amber-700 font-medium">Gốc: {{ $order->formatted_cost_price }}</div>
@@ -143,23 +150,6 @@
                             </td>
                             <td class="py-3 px-4 text-xs text-[#16202E]/80 max-w-xs">
                                 {{ $order->note ?: '—' }}
-                            </td>
-                            <td class="py-3 px-4">
-                                <form action="{{ route('admin.orders.status', $order) }}" method="POST" class="inline-flex items-center gap-1.5">
-                                    @csrf
-                                    @method('PATCH')
-                                    <select
-                                        name="status"
-                                        onchange="this.form.submit()"
-                                        class="h-8 px-2 text-xs font-medium bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:border-[#0068FF] focus:outline-none"
-                                    >
-                                        @foreach($statuses as $stKey => $stLabel)
-                                            <option value="{{ $stKey }}" {{ $order->status === $stKey ? 'selected' : '' }}>
-                                                {{ $stLabel }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </form>
                             </td>
                             <td class="py-3 px-4 text-right space-x-3 whitespace-nowrap">
                                 <a href="{{ route('admin.orders.edit', $order) }}" class="text-xs font-semibold text-[#0068FF] hover:underline">Sửa</a>
@@ -172,7 +162,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-8 text-center text-[#16202E]/60">Chưa có đơn hàng nào khớp bộ lọc.</td>
+                            <td colspan="8" class="py-8 text-center text-[#16202E]/60">Chưa có đơn hàng nào khớp bộ lọc.</td>
                         </tr>
                     @endforelse
                 </tbody>

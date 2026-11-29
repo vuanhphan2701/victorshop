@@ -95,9 +95,6 @@
             <h2 class="text-xl font-bold text-[#16202E]">
                 Danh sách các gói {{ $service->name }} ({{ $plans->count() }} gói)
             </h2>
-            <p class="text-sm text-[#16202E]/70 mt-0.5">
-                Chọn đúng loại gói bạn cần rồi bấm "Mua qua Zalo" để nhận tài khoản.
-            </p>
         </div>
 
         <!-- Plans Grid -->

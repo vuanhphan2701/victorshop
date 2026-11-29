@@ -26,9 +26,12 @@ class OrderRequest extends FormRequest
             'cost_price' => $cleanedCostPrice === '' ? 0 : (int) $cleanedCostPrice,
             'price' => $cleanedPrice === '' ? 0 : (int) $cleanedPrice,
             'code' => trim((string) $this->input('code', '')) ?: null,
+            'customer_zalo' => trim((string) $this->input('customer_zalo', '')),
             'duration_months' => $this->integer('duration_months', 1) ?: 1,
+            'status' => trim((string) $this->input('status', '')) ?: Order::STATUS_DELIVERED,
             'expires_at' => trim((string) $this->input('expires_at', '')) ?: null,
-            'decrement_stock' => $this->boolean('decrement_stock'),
+            'no_warranty' => $this->boolean('no_warranty'),
+            'source' => trim((string) $this->input('source', '')) ?: null,
         ]);
     }
 
@@ -48,7 +51,7 @@ class OrderRequest extends FormRequest
                 Rule::unique('orders', 'code')->ignore($orderId),
             ],
             'customer_name' => ['required', 'string', 'max:255'],
-            'customer_zalo' => ['required', 'string', 'max:50'],
+            'customer_zalo' => ['nullable', 'string', 'max:50'],
             'service_id' => ['required', 'integer', 'exists:services,id'],
             'service_plan_id' => [
                 'nullable',
@@ -58,11 +61,12 @@ class OrderRequest extends FormRequest
             'duration_months' => ['nullable', 'integer', Rule::in([1, 3, 12])],
             'cost_price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
-            'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
+            'status' => ['nullable', 'string', Rule::in(array_keys(Order::STATUSES))],
             'purchased_at' => ['nullable', 'date'],
-            'expires_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date', 'after_or_equal:purchased_at'],
+            'no_warranty' => ['nullable', 'boolean'],
+            'source' => ['nullable', 'string', Rule::in(array_keys(Order::SOURCES))],
             'note' => ['nullable', 'string', 'max:5000'],
-            'decrement_stock' => ['nullable', 'boolean'],
         ];
     }
 
@@ -83,6 +87,8 @@ class OrderRequest extends FormRequest
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',
             'purchased_at.date' => 'Thời gian đã mua không đúng định dạng ngày tháng năm.',
             'expires_at.date' => 'Thời hạn không đúng định dạng ngày tháng năm.',
+            'expires_at.after_or_equal' => 'Thời hạn phải lớn hơn hoặc bằng thời gian đã mua.',
+            'source.in' => 'Nguồn nhập không hợp lệ.',
         ];
     }
 }

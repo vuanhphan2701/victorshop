@@ -60,9 +60,6 @@
                     Sao chép lại
                 </button>
             </div>
-            <p class="text-[11px] text-[#16202E]/65 mt-1">
-                Khi cửa sổ chat Zalo mở ra, bạn chỉ cần <strong>Dán (Ctrl + V)</strong> nội dung trên và gửi cho nhân viên hỗ trợ.
-            </p>
         </div>
 
         <!-- Step 2: Open Zalo App/Web OR Scan QR on Phone -->

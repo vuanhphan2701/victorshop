@@ -31,6 +31,17 @@ class Order extends Model
         self::STATUS_CANCELLED => 'Đã hủy',
     ];
 
+    public const SOURCES = [
+        'MMO Store' => 'MMO Store',
+        'Infinity AI Store' => 'Infinity AI Store',
+    ];
+
+    protected $hidden = [
+        'cost_price',
+        'note',
+        'source',
+    ];
+
     protected $fillable = [
         'code',
         'customer_name',
@@ -44,6 +55,8 @@ class Order extends Model
         'note',
         'purchased_at',
         'expires_at',
+        'no_warranty',
+        'source',
         'paid_at',
         'delivered_at',
     ];
@@ -58,6 +71,7 @@ class Order extends Model
             'price' => 'integer',
             'purchased_at' => 'datetime',
             'expires_at' => 'datetime',
+            'no_warranty' => 'boolean',
             'paid_at' => 'datetime',
             'delivered_at' => 'datetime',
         ];
@@ -214,7 +228,7 @@ class Order extends Model
 
     public function isWarrantyActive(): bool
     {
-        if ($this->status === self::STATUS_CANCELLED) {
+        if ($this->status === self::STATUS_CANCELLED || $this->no_warranty) {
             return false;
         }
 
