@@ -42,6 +42,7 @@ class Order extends Model
         'status',
         'note',
         'purchased_at',
+        'expires_at',
         'paid_at',
         'delivered_at',
     ];
@@ -54,6 +55,7 @@ class Order extends Model
             'duration_months' => 'integer',
             'price' => 'integer',
             'purchased_at' => 'datetime',
+            'expires_at' => 'datetime',
             'paid_at' => 'datetime',
             'delivered_at' => 'datetime',
         ];
@@ -152,10 +154,18 @@ class Order extends Model
     }
 
     /**
-     * Calculate estimated warranty / package expiration date based on purchased_at and plan duration.
+     * Calculate estimated warranty / package expiration date based on explicit expires_at, or purchased_at and plan duration.
      */
-    public function getExpiresAtAttribute(): ?Carbon
+    public function getExpiresAtAttribute(?string $value = null): ?Carbon
     {
+        if (! empty($value)) {
+            return Carbon::parse($value);
+        }
+
+        if (! empty($this->attributes['expires_at'])) {
+            return Carbon::parse($this->attributes['expires_at']);
+        }
+
         $start = $this->purchased_at ?? $this->created_at;
         if (! $start) {
             return null;

@@ -452,7 +452,7 @@
                                     + Ghi chú thủ công người mua mới cho gói "{{ $plan->name }}"
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5">
                                     <div>
                                         <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Mã đơn (trống = tự sinh)</label>
                                         <input
@@ -487,10 +487,20 @@
                                     <div>
                                         <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Thời gian đã mua *</label>
                                         <input
-                                            type="datetime-local"
+                                            type="date"
                                             name="purchased_at"
-                                            value="{{ now()->format('Y-m-d\TH:i') }}"
+                                            value="{{ now()->format('Y-m-d') }}"
                                             required
+                                            class="w-full h-9 px-2 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Thời hạn</label>
+                                        <input
+                                            type="date"
+                                            name="expires_at"
+                                            value="{{ now()->addMonth()->format('Y-m-d') }}"
                                             class="w-full h-9 px-2 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
                                         >
                                     </div>
@@ -551,6 +561,7 @@
                                                 <th class="py-2 px-3">Người đã mua</th>
                                                 <th class="py-2 px-3">Số Zalo / Liên hệ</th>
                                                 <th class="py-2 px-3">Thời gian đã mua</th>
+                                                <th class="py-2 px-3">Thời hạn</th>
                                                 <th class="py-2 px-3">Giá tiền</th>
                                                 <th class="py-2 px-3">Ghi chú thủ công</th>
                                                 <th class="py-2 px-3 text-right">Thao tác</th>
@@ -569,7 +580,10 @@
                                                         {{ $planOrder->customer_zalo }}
                                                     </td>
                                                     <td class="py-2.5 px-3 text-[#16202E]/80 whitespace-nowrap">
-                                                        {{ ($planOrder->purchased_at ?? $planOrder->created_at)?->format('d/m/Y H:i') }}
+                                                        {{ ($planOrder->purchased_at ?? $planOrder->created_at)?->format('d/m/Y') }}
+                                                    </td>
+                                                    <td class="py-2.5 px-3 text-[#16202E]/80 whitespace-nowrap">
+                                                        {{ $planOrder->expires_at ? $planOrder->expires_at->format('d/m/Y') : '—' }}
                                                     </td>
                                                     <td class="py-2.5 px-3 font-semibold text-[#16202E] whitespace-nowrap">
                                                         {{ $planOrder->formatted_price }}

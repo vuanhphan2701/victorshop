@@ -2,7 +2,8 @@
 
 @php
     $isEdit = $order->exists;
-    $defaultPurchasedAt = ($order->purchased_at ?? $order->created_at ?? now())->format('Y-m-d\TH:i');
+    $defaultPurchasedAt = ($order->purchased_at ?? $order->created_at ?? now())->format('Y-m-d');
+    $defaultExpiresAt = ($order->expires_at ?? ($order->purchased_at ?? now())->copy()->addMonth())->format('Y-m-d');
 @endphp
 
 @section('title', $isEdit ? 'Sửa đơn hàng ' . $order->code : 'Nhập mã đơn & người mua mới')
@@ -113,7 +114,7 @@
                     <label for="purchased_at" class="block text-sm font-medium text-[#16202E] mb-1">Thời gian đã mua *</label>
                     <input
                         id="purchased_at"
-                        type="datetime-local"
+                        type="date"
                         name="purchased_at"
                         value="{{ old('purchased_at', $defaultPurchasedAt) }}"
                         required
@@ -122,19 +123,15 @@
                 </div>
 
                 <div>
-                    <label for="duration_months" class="block text-sm font-medium text-[#16202E] mb-1">Thời hạn *</label>
-                    <select
-                        id="duration_months"
-                        name="duration_months"
+                    <label for="expires_at" class="block text-sm font-medium text-[#16202E] mb-1">Thời hạn *</label>
+                    <input
+                        id="expires_at"
+                        type="date"
+                        name="expires_at"
+                        value="{{ old('expires_at', $defaultExpiresAt) }}"
                         required
                         class="w-full h-10 px-3 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none"
                     >
-                        @foreach([1 => '1 tháng / Theo gói', 3 => '3 tháng', 12 => '12 tháng / 1 năm'] as $m => $label)
-                            <option value="{{ $m }}" {{ (int) old('duration_months', $order->duration_months ?? 1) === $m ? 'selected' : '' }}>
-                                {{ $label }}
-                            </option>
-                        @endforeach
-                    </select>
                 </div>
 
                 <div>

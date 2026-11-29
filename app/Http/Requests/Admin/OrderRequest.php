@@ -22,6 +22,8 @@ class OrderRequest extends FormRequest
         $this->merge([
             'price' => $cleanedPrice === '' ? 0 : (int) $cleanedPrice,
             'code' => trim((string) $this->input('code', '')) ?: null,
+            'duration_months' => $this->integer('duration_months', 1) ?: 1,
+            'expires_at' => trim((string) $this->input('expires_at', '')) ?: null,
             'decrement_stock' => $this->boolean('decrement_stock'),
         ]);
     }
@@ -49,10 +51,11 @@ class OrderRequest extends FormRequest
                 'integer',
                 Rule::exists('service_plans', 'id')->where(fn ($query) => $query->where('service_id', $serviceId)),
             ],
-            'duration_months' => ['required', 'integer', Rule::in([1, 3, 12])],
+            'duration_months' => ['nullable', 'integer', Rule::in([1, 3, 12])],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
             'purchased_at' => ['nullable', 'date'],
+            'expires_at' => ['nullable', 'date'],
             'note' => ['nullable', 'string', 'max:5000'],
             'decrement_stock' => ['nullable', 'boolean'],
         ];
@@ -73,7 +76,8 @@ class OrderRequest extends FormRequest
             'duration_months.in' => 'Thời hạn đơn hàng phải là 1, 3 hoặc 12 tháng.',
             'price.required' => 'Vui lòng nhập giá trị đơn hàng.',
             'status.in' => 'Trạng thái đơn hàng không hợp lệ.',
-            'purchased_at.date' => 'Thời gian đã mua không đúng định dạng ngày giờ.',
+            'purchased_at.date' => 'Thời gian đã mua không đúng định dạng ngày tháng năm.',
+            'expires_at.date' => 'Thời hạn không đúng định dạng ngày tháng năm.',
         ];
     }
 }

@@ -63,6 +63,7 @@ class OrderController extends Controller
                 'status' => Order::STATUS_DELIVERED,
                 'price' => $preselectedPrice,
                 'purchased_at' => now(),
+                'expires_at' => now()->addMonth(),
             ]),
             'services' => $services,
             'statuses' => Order::STATUSES,
@@ -160,7 +161,7 @@ class OrderController extends Controller
                 'Số Zalo / Liên hệ',
                 'Dịch vụ',
                 'Gói đã mua',
-                'Thời hạn (tháng)',
+                'Thời hạn',
                 'Giá tiền (VNĐ)',
                 'Trạng thái',
                 'Ghi chú tài khoản / Bảo hành',
@@ -170,7 +171,8 @@ class OrderController extends Controller
             ]);
 
             foreach ($orders as $order) {
-                $purchasedTime = ($order->purchased_at ?? $order->created_at)?->format('Y-m-d H:i:s');
+                $purchasedTime = ($order->purchased_at ?? $order->created_at)?->format('Y-m-d');
+                $expiresTime = $order->expires_at?->format('Y-m-d') ?? '';
 
                 fputcsv($handle, [
                     $this->sanitizeCsvCell($order->code),
@@ -178,13 +180,13 @@ class OrderController extends Controller
                     $this->sanitizeCsvCell($order->customer_zalo),
                     $this->sanitizeCsvCell($order->service?->name ?? ''),
                     $this->sanitizeCsvCell($order->servicePlan?->name ?? ''),
-                    $order->duration_months,
+                    $expiresTime,
                     $order->price,
                     $this->sanitizeCsvCell($order->status_label),
                     $this->sanitizeCsvCell($order->note),
                     $purchasedTime,
-                    $order->paid_at?->format('Y-m-d H:i:s'),
-                    $order->delivered_at?->format('Y-m-d H:i:s'),
+                    $order->paid_at?->format('Y-m-d'),
+                    $order->delivered_at?->format('Y-m-d'),
                 ]);
             }
 

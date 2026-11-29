@@ -82,6 +82,7 @@
                         <th class="py-3 px-4">Người đã mua / Zalo</th>
                         <th class="py-3 px-4">Dịch vụ & Gói đã mua</th>
                         <th class="py-3 px-4">Thời gian đã mua</th>
+                        <th class="py-3 px-4">Thời hạn</th>
                         <th class="py-3 px-4">Giá tiền</th>
                         <th class="py-3 px-4">Ghi chú</th>
                         <th class="py-3 px-4">Trạng thái</th>
@@ -105,7 +106,10 @@
                                 </div>
                             </td>
                             <td class="py-3 px-4 text-xs font-medium text-[#16202E] whitespace-nowrap">
-                                {{ ($order->purchased_at ?? $order->created_at)?->format('d/m/Y H:i') }}
+                                {{ ($order->purchased_at ?? $order->created_at)?->format('d/m/Y') }}
+                            </td>
+                            <td class="py-3 px-4 text-xs font-medium text-[#16202E] whitespace-nowrap">
+                                {{ $order->expires_at ? $order->expires_at->format('d/m/Y') : '—' }}
                             </td>
                             <td class="py-3 px-4 font-semibold text-[#0068FF] whitespace-nowrap">
                                 {{ $order->formatted_price }}
@@ -141,7 +145,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-8 text-center text-[#16202E]/60">Chưa có đơn hàng nào khớp bộ lọc.</td>
+                            <td colspan="9" class="py-8 text-center text-[#16202E]/60">Chưa có đơn hàng nào khớp bộ lọc.</td>
                         </tr>
                     @endforelse
                 </tbody>
