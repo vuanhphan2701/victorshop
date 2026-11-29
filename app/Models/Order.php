@@ -38,6 +38,7 @@ class Order extends Model
         'service_id',
         'service_plan_id',
         'duration_months',
+        'cost_price',
         'price',
         'status',
         'note',
@@ -53,6 +54,7 @@ class Order extends Model
             'service_id' => 'integer',
             'service_plan_id' => 'integer',
             'duration_months' => 'integer',
+            'cost_price' => 'integer',
             'price' => 'integer',
             'purchased_at' => 'datetime',
             'expires_at' => 'datetime',
@@ -118,6 +120,24 @@ class Order extends Model
     public function getFormattedPriceAttribute(): string
     {
         return number_format((int) $this->price, 0, ',', '.').'đ';
+    }
+
+    public function getFormattedCostPriceAttribute(): string
+    {
+        return number_format((int) $this->cost_price, 0, ',', '.').'đ';
+    }
+
+    public function getProfitAttribute(): int
+    {
+        return (int) $this->price - (int) $this->cost_price;
+    }
+
+    public function getFormattedProfitAttribute(): string
+    {
+        $profit = $this->profit;
+        $prefix = $profit < 0 ? '-' : '';
+
+        return $prefix.number_format(abs($profit), 0, ',', '.').'đ';
     }
 
     public function getStatusLabelAttribute(): string

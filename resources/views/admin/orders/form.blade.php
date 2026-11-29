@@ -109,7 +109,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div>
                     <label for="purchased_at" class="block text-sm font-medium text-[#16202E] mb-1">Thời gian đã mua *</label>
                     <input
@@ -135,7 +135,20 @@
                 </div>
 
                 <div>
-                    <label for="price" class="block text-sm font-medium text-[#16202E] mb-1">Giá chốt (VNĐ) *</label>
+                    <label for="cost_price" class="block text-sm font-medium text-[#16202E] mb-1">Giá gốc (VNĐ)</label>
+                    <input
+                        id="cost_price"
+                        type="number"
+                        min="0"
+                        step="1000"
+                        name="cost_price"
+                        value="{{ old('cost_price', $order->cost_price ?? 0) }}"
+                        class="w-full h-10 px-3.5 text-sm bg-white border border-[#E3E8EF] rounded-[8px] focus:border-[#0068FF] focus:outline-none font-semibold text-amber-700"
+                    >
+                </div>
+
+                <div>
+                    <label for="price" class="block text-sm font-medium text-[#16202E] mb-1">Giá bán (VNĐ) *</label>
                     <input
                         id="price"
                         type="number"

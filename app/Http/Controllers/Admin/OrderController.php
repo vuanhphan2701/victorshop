@@ -19,7 +19,16 @@ class OrderController extends Controller
 {
     public function index(Request $request): View
     {
-        $orders = $this->buildFilteredQuery($request)
+        $filteredQuery = $this->buildFilteredQuery($request);
+
+        // Financial summary for non-cancelled orders matching current filters (Admin-only)
+        $summaryQuery = (clone $filteredQuery)->where('status', '!=', Order::STATUS_CANCELLED);
+        $totalSpent = (int) (clone $summaryQuery)->sum('cost_price');
+        $totalReceived = (int) (clone $summaryQuery)->sum('price');
+        $totalProfit = $totalReceived - $totalSpent;
+        $filteredActiveCount = (int) (clone $summaryQuery)->count();
+
+        $orders = $filteredQuery
             ->paginate(20)
             ->withQueryString();
 
@@ -29,6 +38,12 @@ class OrderController extends Controller
             'orders' => $orders,
             'services' => $services,
             'statuses' => Order::STATUSES,
+            'summary' => [
+                'total_spent' => $totalSpent,
+                'total_received' => $totalReceived,
+                'total_profit' => $totalProfit,
+                'orders_count' => $filteredActiveCount,
+            ],
             'filters' => [
                 'q' => trim((string) $request->query('q', '')),
                 'service_id' => $request->integer('service_id'),
@@ -61,6 +76,7 @@ class OrderController extends Controller
                 'service_plan_id' => $preselectedPlanId,
                 'duration_months' => 1,
                 'status' => Order::STATUS_DELIVERED,
+                'cost_price' => 0,
                 'price' => $preselectedPrice,
                 'purchased_at' => now(),
                 'expires_at' => now()->addMonth(),
@@ -162,7 +178,9 @@ class OrderController extends Controller
                 'Dịch vụ',
                 'Gói đã mua',
                 'Thời hạn',
-                'Giá tiền (VNĐ)',
+                'Giá gốc (VNĐ)',
+                'Giá bán (VNĐ)',
+                'Lợi nhuận (VNĐ)',
                 'Trạng thái',
                 'Ghi chú tài khoản / Bảo hành',
                 'Thời gian đã mua',
@@ -181,7 +199,9 @@ class OrderController extends Controller
                     $this->sanitizeCsvCell($order->service?->name ?? ''),
                     $this->sanitizeCsvCell($order->servicePlan?->name ?? ''),
                     $expiresTime,
+                    $order->cost_price,
                     $order->price,
+                    $order->profit,
                     $this->sanitizeCsvCell($order->status_label),
                     $this->sanitizeCsvCell($order->note),
                     $purchasedTime,

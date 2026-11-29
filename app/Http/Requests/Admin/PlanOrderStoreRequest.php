@@ -15,6 +15,11 @@ class PlanOrderStoreRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawCostPrice = $this->input('cost_price');
+        $cleanedCostPrice = $rawCostPrice !== null && $rawCostPrice !== ''
+            ? preg_replace('/[^0-9]/', '', (string) $rawCostPrice)
+            : '';
+
         $rawPrice = $this->input('price');
         $cleanedPrice = $rawPrice !== null && $rawPrice !== ''
             ? preg_replace('/[^0-9]/', '', (string) $rawPrice)
@@ -23,6 +28,7 @@ class PlanOrderStoreRequest extends FormRequest
         $this->merge([
             'code' => trim((string) $this->input('code', '')) ?: null,
             'expires_at' => trim((string) $this->input('expires_at', '')) ?: null,
+            'cost_price' => $cleanedCostPrice === '' ? 0 : (int) $cleanedCostPrice,
             'price' => $cleanedPrice === '' ? null : (int) $cleanedPrice,
             'decrement_stock' => $this->boolean('decrement_stock', true),
         ]);
@@ -39,6 +45,7 @@ class PlanOrderStoreRequest extends FormRequest
             'customer_zalo' => ['nullable', 'string', 'max:50'],
             'purchased_at' => ['nullable', 'date'],
             'expires_at' => ['nullable', 'date'],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'note' => ['nullable', 'string', 'max:5000'],
             'decrement_stock' => ['required', 'boolean'],

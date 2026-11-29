@@ -18,6 +18,29 @@
         </div>
     </div>
 
+    <!-- Admin-only Financial Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã chi (Giá gốc)</p>
+            <p class="text-2xl font-bold text-amber-700 mt-1.5">{{ number_format($summary['total_spent'], 0, ',', '.') }}đ</p>
+            <p class="text-xs text-[#16202E]/60 mt-1">Tính trên {{ number_format($summary['orders_count']) }} đơn (không tính đơn hủy)</p>
+        </div>
+
+        <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Tổng tiền đã nhận (Giá bán)</p>
+            <p class="text-2xl font-bold text-[#0068FF] mt-1.5">{{ number_format($summary['total_received'], 0, ',', '.') }}đ</p>
+            <p class="text-xs text-[#16202E]/60 mt-1">Tổng giá bán thu về theo bộ lọc hiện tại</p>
+        </div>
+
+        <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Doanh thu (Lợi nhuận thực)</p>
+            <p class="text-2xl font-bold {{ $summary['total_profit'] >= 0 ? 'text-emerald-600' : 'text-red-600' }} mt-1.5">
+                {{ $summary['total_profit'] < 0 ? '-' : '' }}{{ number_format(abs($summary['total_profit']), 0, ',', '.') }}đ
+            </p>
+            <p class="text-xs text-[#16202E]/60 mt-1">Tổng đã nhận − Tổng đã chi (chỉ Admin thấy)</p>
+        </div>
+    </div>
+
     <!-- Filter Form -->
     <form action="{{ route('admin.orders.index') }}" method="GET" class="bg-white border border-[#E3E8EF] rounded-[12px] p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <input
@@ -83,7 +106,7 @@
                         <th class="py-3 px-4">Dịch vụ & Gói đã mua</th>
                         <th class="py-3 px-4">Thời gian đã mua</th>
                         <th class="py-3 px-4">Thời hạn</th>
-                        <th class="py-3 px-4">Giá tiền</th>
+                        <th class="py-3 px-4">Giá gốc / Giá bán / Lãi</th>
                         <th class="py-3 px-4">Ghi chú</th>
                         <th class="py-3 px-4">Trạng thái</th>
                         <th class="py-3 px-4 text-right">Thao tác</th>
@@ -111,8 +134,12 @@
                             <td class="py-3 px-4 text-xs font-medium text-[#16202E] whitespace-nowrap">
                                 {{ $order->expires_at ? $order->expires_at->format('d/m/Y') : '—' }}
                             </td>
-                            <td class="py-3 px-4 font-semibold text-[#0068FF] whitespace-nowrap">
-                                {{ $order->formatted_price }}
+                            <td class="py-3 px-4 whitespace-nowrap">
+                                <div class="text-xs text-amber-700 font-medium">Gốc: {{ $order->formatted_cost_price }}</div>
+                                <div class="text-sm font-semibold text-[#0068FF]">Bán: {{ $order->formatted_price }}</div>
+                                <div class="text-xs font-semibold {{ $order->profit >= 0 ? 'text-emerald-600' : 'text-red-600' }}">
+                                    Lãi: {{ $order->formatted_profit }}
+                                </div>
                             </td>
                             <td class="py-3 px-4 text-xs text-[#16202E]/80 max-w-xs">
                                 {{ $order->note ?: '—' }}

@@ -215,6 +215,7 @@ class ServiceController extends Controller
         $validated = $request->validated();
         $purchasedAt = ! empty($validated['purchased_at']) ? $validated['purchased_at'] : now();
         $expiresAt = ! empty($validated['expires_at']) ? $validated['expires_at'] : null;
+        $costPrice = isset($validated['cost_price']) ? (int) $validated['cost_price'] : 0;
         $price = $validated['price'] !== null ? (int) $validated['price'] : (int) ($plan->primary_price ?? 0);
 
         $order = Order::query()->create([
@@ -224,6 +225,7 @@ class ServiceController extends Controller
             'service_id' => $service->id,
             'service_plan_id' => $plan->id,
             'duration_months' => 1,
+            'cost_price' => $costPrice,
             'price' => $price,
             'status' => Order::STATUS_DELIVERED,
             'note' => $validated['note'] ?? null,

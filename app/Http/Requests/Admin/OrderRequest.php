@@ -16,10 +16,14 @@ class OrderRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $rawCostPrice = $this->input('cost_price', 0);
+        $cleanedCostPrice = preg_replace('/[^0-9]/', '', (string) $rawCostPrice);
+
         $rawPrice = $this->input('price', 0);
         $cleanedPrice = preg_replace('/[^0-9]/', '', (string) $rawPrice);
 
         $this->merge([
+            'cost_price' => $cleanedCostPrice === '' ? 0 : (int) $cleanedCostPrice,
             'price' => $cleanedPrice === '' ? 0 : (int) $cleanedPrice,
             'code' => trim((string) $this->input('code', '')) ?: null,
             'duration_months' => $this->integer('duration_months', 1) ?: 1,
@@ -52,6 +56,7 @@ class OrderRequest extends FormRequest
                 Rule::exists('service_plans', 'id')->where(fn ($query) => $query->where('service_id', $serviceId)),
             ],
             'duration_months' => ['nullable', 'integer', Rule::in([1, 3, 12])],
+            'cost_price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'status' => ['required', 'string', Rule::in(array_keys(Order::STATUSES))],
             'purchased_at' => ['nullable', 'date'],

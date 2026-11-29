@@ -506,7 +506,19 @@
                                     </div>
 
                                     <div>
-                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Giá chốt (VNĐ)</label>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Giá gốc (VNĐ)</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1000"
+                                            name="cost_price"
+                                            value="0"
+                                            class="w-full h-9 px-2.5 text-xs bg-[#F5F7FA] border border-[#E3E8EF] rounded-[6px] focus:bg-white focus:border-[#0068FF] focus:outline-none font-semibold text-amber-700"
+                                        >
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-[#16202E]/80 mb-1">Giá bán (VNĐ)</label>
                                         <input
                                             type="number"
                                             min="0"
@@ -562,7 +574,7 @@
                                                 <th class="py-2 px-3">Số Zalo / Liên hệ</th>
                                                 <th class="py-2 px-3">Thời gian đã mua</th>
                                                 <th class="py-2 px-3">Thời hạn</th>
-                                                <th class="py-2 px-3">Giá tiền</th>
+                                                <th class="py-2 px-3">Giá gốc / Bán / Lãi</th>
                                                 <th class="py-2 px-3">Ghi chú thủ công</th>
                                                 <th class="py-2 px-3 text-right">Thao tác</th>
                                             </tr>
@@ -585,8 +597,12 @@
                                                     <td class="py-2.5 px-3 text-[#16202E]/80 whitespace-nowrap">
                                                         {{ $planOrder->expires_at ? $planOrder->expires_at->format('d/m/Y') : '—' }}
                                                     </td>
-                                                    <td class="py-2.5 px-3 font-semibold text-[#16202E] whitespace-nowrap">
-                                                        {{ $planOrder->formatted_price }}
+                                                    <td class="py-2.5 px-3 whitespace-nowrap">
+                                                        <div class="text-[11px] text-amber-700">Gốc: {{ $planOrder->formatted_cost_price }}</div>
+                                                        <div class="font-semibold text-[#0068FF]">Bán: {{ $planOrder->formatted_price }}</div>
+                                                        <div class="text-[11px] font-semibold {{ $planOrder->profit >= 0 ? 'text-emerald-600' : 'text-red-600' }}">
+                                                            Lãi: {{ $planOrder->formatted_profit }}
+                                                        </div>
                                                     </td>
                                                     <td class="py-2.5 px-3 text-[#16202E]/80 max-w-xs">
                                                         {{ $planOrder->note ?: '—' }}

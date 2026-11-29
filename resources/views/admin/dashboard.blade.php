@@ -47,7 +47,11 @@
         <div class="bg-white border border-[#E3E8EF] rounded-[12px] p-5">
             <p class="text-xs font-semibold uppercase tracking-wider text-[#16202E]/60">Doanh thu đã chốt</p>
             <p class="text-2xl font-bold text-[#0068FF] mt-2">{{ number_format($totalRevenue, 0, ',', '.') }}đ</p>
-            <p class="text-xs text-[#16202E]/60 mt-1">Đã hoàn tất: {{ number_format($completedOrdersCount) }} đơn</p>
+            <p class="text-xs text-[#16202E]/70 mt-1">
+                Đã chi: <strong class="text-amber-700">{{ number_format($totalSpent, 0, ',', '.') }}đ</strong>
+                · Lãi: <strong class="{{ $totalProfit >= 0 ? 'text-emerald-600' : 'text-red-600' }}">{{ $totalProfit < 0 ? '-' : '' }}{{ number_format(abs($totalProfit), 0, ',', '.') }}đ</strong>
+            </p>
+            <p class="text-xs text-[#16202E]/60 mt-0.5">Đã hoàn tất: {{ number_format($completedOrdersCount) }} đơn</p>
         </div>
     </div>
 
