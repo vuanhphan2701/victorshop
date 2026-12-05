@@ -48,7 +48,7 @@
             </div>
         @endif
 
-        <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4">
+        <form action="{{ route('admin.login.submit') }}" method="POST" class="space-y-4" onsubmit="const btn = this.querySelector('button[type=submit]'); if (btn.disabled) return false; btn.disabled = true; btn.textContent = 'Đang đăng nhập...';">
             @csrf
 
             <div>

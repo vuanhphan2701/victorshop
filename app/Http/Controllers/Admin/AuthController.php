@@ -6,21 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminLoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class AuthController extends Controller
 {
     /**
      * Show the admin login form.
      */
-    public function showLoginForm(): View|RedirectResponse
+    public function showLoginForm(): Response|RedirectResponse
     {
         if (Auth::check() && Auth::user()?->is_admin) {
             return redirect()->route('admin.dashboard');
         }
 
-        return view('admin.auth.login');
+        return response()
+            ->view('admin.auth.login')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     /**

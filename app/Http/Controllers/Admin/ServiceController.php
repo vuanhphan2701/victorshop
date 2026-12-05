@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\PlanOrderStoreRequest;
 use App\Http\Requests\Admin\ServicePlanBulkUpdateRequest;
 use App\Http\Requests\Admin\ServiceRequest;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\ServicePlan;
@@ -29,7 +30,7 @@ class ServiceController extends Controller
             ->when($categoryId > 0, fn ($q) => $q->where('category_id', $categoryId))
             ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
             ->ordered()
-            ->paginate(25)
+            ->paginate(10)
             ->withQueryString();
 
         return view('admin.services.index', [
@@ -120,9 +121,27 @@ class ServiceController extends Controller
     public function updatePlans(ServicePlanBulkUpdateRequest $request, Service $service): RedirectResponse
     {
         $plansInput = $request->validated('plans');
+        $indexedPlans = [];
+        $fallbackOrder = 1;
+        foreach ($plansInput as $key => $item) {
+            $indexedPlans[] = [
+                'key' => $key,
+                'item' => $item,
+                'sort_order' => isset($item['sort_order']) ? (int) $item['sort_order'] : $fallbackOrder,
+                'original_pos' => $fallbackOrder,
+            ];
+            $fallbackOrder++;
+        }
+
+        usort($indexedPlans, static function (array $a, array $b): int {
+            return [$a['sort_order'], $a['original_pos']] <=> [$b['sort_order'], $b['original_pos']];
+        });
+
         $sortOrder = 1;
 
-        foreach ($plansInput as $key => $item) {
+        foreach ($indexedPlans as $entry) {
+            $key = $entry['key'];
+            $item = $entry['item'];
             $planId = isset($item['id']) ? (int) $item['id'] : null;
 
             $existing = null;
@@ -217,9 +236,11 @@ class ServiceController extends Controller
         $expiresAt = ! empty($validated['expires_at']) ? $validated['expires_at'] : null;
         $costPrice = isset($validated['cost_price']) ? (int) $validated['cost_price'] : 0;
         $price = $validated['price'] !== null ? (int) $validated['price'] : (int) ($plan->primary_price ?? 0);
+        $customer = Customer::resolveOrCreate(null, (string) $validated['customer_name'], $validated['customer_zalo'] ?? null);
 
         $order = Order::query()->create([
             'code' => $validated['code'] ?? null,
+            'customer_id' => $customer->id,
             'customer_name' => $validated['customer_name'],
             'customer_zalo' => ! empty($validated['customer_zalo']) ? $validated['customer_zalo'] : 'Ghi chú trực tiếp',
             'service_id' => $service->id,

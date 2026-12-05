@@ -28,6 +28,32 @@
             @if($isEdit)
                 @method('PUT')
             @endif
+            @if(request()->filled('customer_id'))
+                <input type="hidden" name="back_to_customer" value="1">
+            @endif
+
+            @if(isset($customers) && $customers->isNotEmpty())
+                <div>
+                    <label for="customer_id" class="block text-sm font-medium text-[#16202E] mb-1">Chọn khách hàng cũ (bỏ trống nếu nhập khách mới)</label>
+                    <select
+                        id="customer_id"
+                        name="customer_id"
+                        class="w-full h-10 px-3 text-sm bg-[#F5F7FA] border border-[#E3E8EF] rounded-[8px] focus:bg-white focus:border-[#0068FF] focus:outline-none"
+                    >
+                        <option value="">-- Khách hàng mới / Tự nhập bên dưới --</option>
+                        @foreach($customers as $c)
+                            <option
+                                value="{{ $c->id }}"
+                                data-customer-name="{{ $c->name }}"
+                                data-customer-zalo="{{ $c->zalo_phone ?? '' }}"
+                                {{ (int) old('customer_id', $order->customer_id) === $c->id ? 'selected' : '' }}
+                            >
+                                {{ $c->name }}@if($c->zalo_phone) ({{ $c->zalo_phone }})@endif
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -218,10 +244,23 @@
 
     <script>
         (function () {
+            const customerSelect = document.getElementById('customer_id');
+            const customerNameInput = document.getElementById('customer_name');
+            const customerZaloInput = document.getElementById('customer_zalo');
             const serviceSelect = document.getElementById('service_id');
             const planSelect = document.getElementById('service_plan_id');
             const purchasedInput = document.getElementById('purchased_at');
             const expiresInput = document.getElementById('expires_at');
+
+            if (customerSelect && customerNameInput && customerZaloInput) {
+                customerSelect.addEventListener('change', function () {
+                    const selectedOption = customerSelect.options[customerSelect.selectedIndex];
+                    if (selectedOption && selectedOption.value) {
+                        customerNameInput.value = selectedOption.getAttribute('data-customer-name') || '';
+                        customerZaloInput.value = selectedOption.getAttribute('data-customer-zalo') || '';
+                    }
+                });
+            }
 
             if (serviceSelect && planSelect) {
                 const allPlanOptions = Array.from(planSelect.querySelectorAll('option[data-service-id]'));
@@ -260,6 +299,7 @@
                         expiresInput.min = purchasedInput.value;
                         if (expiresInput.value && expiresInput.value < purchasedInput.value) {
                             expiresInput.value = purchasedInput.value;
+                            expiresInput.dispatchEvent(new Event('change', { bubbles: true }));
                         }
                     }
                 }

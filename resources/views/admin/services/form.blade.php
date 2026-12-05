@@ -232,14 +232,26 @@
                             $featuresLines = is_array($plan->features) ? implode("\n", $plan->features) : '';
                             $previewImg = $plan->image_path ? asset('storage/' . ltrim($plan->image_path, '/')) : $service->logo_url;
                         @endphp
-                        <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 space-y-3" data-plan-editor-card>
+                        <div class="bg-[#F5F7FA] border border-[#E3E8EF] rounded-[10px] p-4 space-y-3 transition-all" data-plan-editor-card>
                             <input type="hidden" name="plans[{{ $idx }}][id]" value="{{ $plan->id }}">
                             <input type="hidden" name="plans[{{ $idx }}][tier]" value="{{ $plan->tier ?: 'pro' }}">
+                            <input type="hidden" name="plans[{{ $idx }}][sort_order]" value="{{ $idx + 1 }}" data-plan-sort-order>
 
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-[#0068FF]">
-                                    Loại gói #{{ $idx + 1 }}
-                                </span>
+                            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E3E8EF]/80">
+                                <div class="flex items-center gap-1.5">
+                                    <span
+                                        data-plan-drag-handle
+                                        title="Kéo thả để đổi vị trí hiển thị"
+                                        class="inline-flex items-center justify-center w-6 h-6 rounded-[6px] bg-white border border-[#E3E8EF] text-[#16202E]/60 hover:text-[#0068FF] hover:border-[#0068FF] cursor-grab active:cursor-grabbing select-none text-xs font-bold"
+                                    >⋮⋮</span>
+                                    <span class="text-xs font-bold text-[#0068FF]" data-plan-position-label>
+                                        Loại gói #{{ $idx + 1 }}
+                                    </span>
+                                    <div class="inline-flex items-center gap-0.5 ml-1">
+                                        <button type="button" data-move-plan-prev title="Đưa lên trước" class="w-5 h-5 inline-flex items-center justify-center rounded bg-white border border-[#E3E8EF] text-[10px] text-[#16202E]/70 hover:border-[#0068FF] hover:text-[#0068FF] cursor-pointer">◀</button>
+                                        <button type="button" data-move-plan-next title="Đưa ra sau" class="w-5 h-5 inline-flex items-center justify-center rounded bg-white border border-[#E3E8EF] text-[10px] text-[#16202E]/70 hover:border-[#0068FF] hover:text-[#0068FF] cursor-pointer">▶</button>
+                                    </div>
+                                </div>
 
                                 <div class="flex items-center gap-3">
                                     <label class="inline-flex items-center gap-1 text-xs font-medium text-[#16202E] cursor-pointer">

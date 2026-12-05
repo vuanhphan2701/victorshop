@@ -114,7 +114,13 @@
                                 {{ $order->code }}
                             </td>
                             <td class="py-3 px-4">
-                                <div class="font-semibold text-[#16202E]">{{ $order->customer_name }}</div>
+                                @if($order->customer)
+                                    <a href="{{ route('admin.customers.show', $order->customer) }}" class="font-semibold text-[#0068FF] hover:underline">
+                                        {{ $order->customer_name }}
+                                    </a>
+                                @else
+                                    <div class="font-semibold text-[#16202E]">{{ $order->customer_name }}</div>
+                                @endif
                                 @if(!empty($order->customer_zalo))
                                     <div class="text-xs text-[#16202E]/70">Zalo: {{ $order->customer_zalo }}</div>
                                 @endif

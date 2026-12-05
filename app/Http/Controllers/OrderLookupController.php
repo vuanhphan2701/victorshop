@@ -36,7 +36,11 @@ class OrderLookupController extends Controller
 
                         if (strlen($cleanedPhone) >= 8) {
                             $q->orWhere('customer_zalo', $query)
-                                ->orWhere('customer_zalo', $cleanedPhone);
+                                ->orWhere('customer_zalo', $cleanedPhone)
+                                ->orWhereHas('customer', function (Builder $cq) use ($query, $cleanedPhone): void {
+                                    $cq->where('zalo_phone', $query)
+                                        ->orWhere('zalo_phone', $cleanedPhone);
+                                });
                         }
                     })
                     ->ordered()

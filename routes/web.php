@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
@@ -64,6 +65,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             ->name('services.plans.update');
         Route::post('/services/{service}/plans/{plan}/orders', [AdminServiceController::class, 'storePlanOrder'])
             ->name('services.plans.orders.store');
+
+        Route::resource('customers', AdminCustomerController::class);
 
         Route::get('/orders/export-csv', [AdminOrderController::class, 'exportCsv'])->name('orders.export-csv');
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');

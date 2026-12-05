@@ -23,7 +23,7 @@ class LeadController extends Controller
             ->when($dateFrom !== '', fn (Builder $q) => $q->whereDate('created_at', '>=', $dateFrom))
             ->when($dateTo !== '', fn (Builder $q) => $q->whereDate('created_at', '<=', $dateTo))
             ->ordered()
-            ->paginate(30)
+            ->paginate(10)
             ->withQueryString();
 
         $services = Service::query()->ordered()->get(['id', 'name']);

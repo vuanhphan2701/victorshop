@@ -83,6 +83,7 @@ class ServicePlanBulkUpdateRequest extends FormRequest
             'plans.*.price_3m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.price_12m' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
             'plans.*.stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'plans.*.sort_order' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'plans.*.is_active' => ['required', 'boolean'],
             'plans.*.delete' => ['nullable', 'boolean'],
         ];

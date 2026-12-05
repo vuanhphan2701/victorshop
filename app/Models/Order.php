@@ -44,6 +44,7 @@ class Order extends Model
 
     protected $fillable = [
         'code',
+        'customer_id',
         'customer_name',
         'customer_zalo',
         'service_id',
@@ -64,6 +65,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'customer_id' => 'integer',
             'service_id' => 'integer',
             'service_plan_id' => 'integer',
             'duration_months' => 'integer',
@@ -114,6 +116,11 @@ class Order extends Model
         } while (static::withTrashed()->where('code', $code)->exists());
 
         return $code;
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class)->withTrashed();
     }
 
     public function service(): BelongsTo

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\OrderRequest;
 use App\Http\Requests\Admin\OrderStatusRequest;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\ServicePlan;
@@ -29,7 +30,7 @@ class OrderController extends Controller
         $filteredActiveCount = (int) (clone $summaryQuery)->count();
 
         $orders = $filteredQuery
-            ->paginate(20)
+            ->paginate(10)
             ->withQueryString();
 
         $services = Service::query()->ordered()->get(['id', 'name']);
@@ -60,9 +61,23 @@ class OrderController extends Controller
     public function create(Request $request): View
     {
         $services = Service::query()->with('plans')->ordered()->get();
+        $customers = Customer::query()->orderBy('name')->get(['id', 'name', 'zalo_phone']);
         $preselectedServiceId = $request->integer('service_id') ?: null;
         $preselectedPlanId = $request->integer('service_plan_id') ?: null;
+        $preselectedCustomerId = $request->integer('customer_id') ?: null;
+        $preselectedCustomerName = '';
+        $preselectedCustomerZalo = '';
         $preselectedPrice = 0;
+
+        if ($preselectedCustomerId) {
+            $customer = Customer::query()->find($preselectedCustomerId);
+            if ($customer) {
+                $preselectedCustomerName = $customer->name;
+                $preselectedCustomerZalo = (string) ($customer->zalo_phone ?? '');
+            } else {
+                $preselectedCustomerId = null;
+            }
+        }
 
         if ($preselectedPlanId) {
             $plan = ServicePlan::query()->find($preselectedPlanId);
@@ -74,6 +89,9 @@ class OrderController extends Controller
 
         return view('admin.orders.form', [
             'order' => new Order([
+                'customer_id' => $preselectedCustomerId,
+                'customer_name' => $preselectedCustomerName,
+                'customer_zalo' => $preselectedCustomerZalo,
                 'service_id' => $preselectedServiceId,
                 'service_plan_id' => $preselectedPlanId,
                 'duration_months' => 1,
@@ -86,6 +104,7 @@ class OrderController extends Controller
                 'source' => null,
             ]),
             'services' => $services,
+            'customers' => $customers,
             'statuses' => Order::STATUSES,
             'sources' => Order::SOURCES,
         ]);
@@ -94,6 +113,12 @@ class OrderController extends Controller
     public function store(OrderRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $customer = Customer::resolveOrCreate(
+            isset($data['customer_id']) ? (int) $data['customer_id'] : null,
+            (string) $data['customer_name'],
+            $data['customer_zalo'] ?? null
+        );
+        $data['customer_id'] = $customer->id;
         $data['status'] = Order::STATUS_DELIVERED;
         if (empty($data['purchased_at'])) {
             $data['purchased_at'] = now();
@@ -101,6 +126,12 @@ class OrderController extends Controller
         $data = $this->syncStatusTimestamps($data);
 
         $order = Order::query()->create($data);
+
+        if ($request->boolean('back_to_customer')) {
+            return redirect()
+                ->route('admin.customers.show', $customer)
+                ->with('status', "Đã tạo đơn hàng {$order->code} cho khách \"{$customer->name}\".");
+        }
 
         return redirect()
             ->route('admin.orders.index')
@@ -110,10 +141,12 @@ class OrderController extends Controller
     public function edit(Order $order): View
     {
         $services = Service::query()->with('plans')->ordered()->get();
+        $customers = Customer::query()->orderBy('name')->get(['id', 'name', 'zalo_phone']);
 
         return view('admin.orders.form', [
             'order' => $order,
             'services' => $services,
+            'customers' => $customers,
             'statuses' => Order::STATUSES,
             'sources' => Order::SOURCES,
         ]);
@@ -122,6 +155,13 @@ class OrderController extends Controller
     public function update(OrderRequest $request, Order $order): RedirectResponse
     {
         $data = $request->validated();
+        $customer = Customer::resolveOrCreate(
+            isset($data['customer_id']) ? (int) $data['customer_id'] : null,
+            (string) $data['customer_name'],
+            $data['customer_zalo'] ?? null
+        );
+        $data['customer_id'] = $customer->id;
+
         if (empty($data['code'])) {
             $data['code'] = $order->code;
         }
@@ -194,8 +234,8 @@ class OrderController extends Controller
             ]);
 
             foreach ($orders as $order) {
-                $purchasedTime = ($order->purchased_at ?? $order->created_at)?->format('Y-m-d');
-                $expiresTime = $order->expires_at?->format('Y-m-d') ?? '';
+                $purchasedTime = ($order->purchased_at ?? $order->created_at)?->format('d/m/Y');
+                $expiresTime = $order->expires_at?->format('d/m/Y') ?? '';
 
                 fputcsv($handle, [
                     $this->sanitizeCsvCell($order->code),
@@ -212,8 +252,8 @@ class OrderController extends Controller
                     $this->sanitizeCsvCell($order->status_label),
                     $this->sanitizeCsvCell($order->note),
                     $purchasedTime,
-                    $order->paid_at?->format('Y-m-d'),
-                    $order->delivered_at?->format('Y-m-d'),
+                    $order->paid_at?->format('d/m/Y'),
+                    $order->delivered_at?->format('d/m/Y'),
                 ]);
             }
 
@@ -251,7 +291,7 @@ class OrderController extends Controller
         $dateTo = trim((string) $request->query('date_to', ''));
 
         return Order::query()
-            ->with(['service:id,name,slug', 'servicePlan:id,name,tier'])
+            ->with(['customer:id,name,zalo_phone', 'service:id,name,slug', 'servicePlan:id,name,tier'])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $q) use ($search): void {
                     $q->where('code', 'like', '%'.$search.'%')

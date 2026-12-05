@@ -50,6 +50,7 @@ class OrderRequest extends FormRequest
                 'max:32',
                 Rule::unique('orders', 'code')->ignore($orderId),
             ],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'customer_name' => ['required', 'string', 'max:255'],
             'customer_zalo' => ['nullable', 'string', 'max:50'],
             'service_id' => ['required', 'integer', 'exists:services,id'],
