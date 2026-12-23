@@ -18,14 +18,25 @@
 <body class="min-h-screen flex items-center justify-center bg-[#F5F7FA] text-[#16202E] px-4">
     <div class="w-full max-w-md bg-white border border-[#E3E8EF] rounded-[12px] p-6 sm:p-8">
         <div class="mb-6 text-center">
-            <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-bold text-xl text-[#16202E]">
-                <img
-                    src="{{ asset('logo.png') }}"
-                    alt="VictorShop"
-                    class="w-10 h-10 rounded-[10px] object-cover border border-[#E3E8EF] shrink-0"
-                >
-                <span>VictorShop</span>
-            </a>
+            @if(config('app.storefront_enabled', false))
+                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 font-bold text-xl text-[#16202E]">
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="VictorShop"
+                        class="w-10 h-10 rounded-[10px] object-cover border border-[#E3E8EF] shrink-0"
+                    >
+                    <span>VictorShop</span>
+                </a>
+            @else
+                <div class="inline-flex items-center gap-2.5 font-bold text-xl text-[#16202E]">
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="VictorShop"
+                        class="w-10 h-10 rounded-[10px] object-cover border border-[#E3E8EF] shrink-0"
+                    >
+                    <span>VictorShop</span>
+                </div>
+            @endif
             <h1 class="text-lg font-bold text-[#16202E] mt-3">
                 Đăng nhập khu quản trị
             </h1>
@@ -96,11 +107,13 @@
             </button>
         </form>
 
-        <div class="mt-6 pt-4 border-t border-[#E3E8EF] text-center">
-            <a href="{{ route('home') }}" class="text-xs text-[#16202E]/70 hover:text-[#0068FF]">
-                Quay về trang chủ VictorShop
-            </a>
-        </div>
+        @if(config('app.storefront_enabled', false))
+            <div class="mt-6 pt-4 border-t border-[#E3E8EF] text-center">
+                <a href="{{ route('home') }}" class="text-xs text-[#16202E]/70 hover:text-[#0068FF]">
+                    Quay về trang chủ VictorShop
+                </a>
+            </div>
+        @endif
     </div>
 </body>
 </html>

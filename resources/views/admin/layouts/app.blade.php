@@ -118,17 +118,19 @@
                 </div>
             </nav>
 
-            <!-- Sidebar Footer -->
-            <div class="p-3 border-t border-[#E3E8EF] shrink-0">
-                <a
-                    href="{{ route('home') }}"
-                    target="_blank"
-                    class="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-semibold text-[#0068FF] bg-[#F5F7FA] border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px] transition-colors"
-                >
-                    <span>Xem trang khách</span>
-                    <span aria-hidden="true">↗</span>
-                </a>
-            </div>
+            @if(config('app.storefront_enabled', false))
+                <!-- Sidebar Footer -->
+                <div class="p-3 border-t border-[#E3E8EF] shrink-0">
+                    <a
+                        href="{{ route('home') }}"
+                        target="_blank"
+                        class="w-full inline-flex items-center justify-center gap-1.5 h-9 px-3 text-xs font-semibold text-[#0068FF] bg-[#F5F7FA] border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px] transition-colors"
+                    >
+                        <span>Xem trang khách</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            @endif
         </aside>
 
         <!-- Main Column -->

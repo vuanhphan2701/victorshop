@@ -22,9 +22,11 @@
                 <a href="#so-ghi-nguoi-mua" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#16202E] bg-white border border-[#E3E8EF] hover:border-[#0068FF] rounded-[8px]">
                     Xuống sổ ghi người mua & mã đơn ↓
                 </a>
-                <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#0068FF] bg-white border border-[#0068FF] rounded-[8px]">
-                    Xem trang hiển thị thực tế ↗
-                </a>
+                @if(config('app.storefront_enabled', false))
+                    <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="inline-flex items-center h-9 px-3.5 text-xs font-semibold text-[#0068FF] bg-white border border-[#0068FF] rounded-[8px]">
+                        Xem trang hiển thị thực tế ↗
+                    </a>
+                @endif
             </div>
         @endif
     </div>

@@ -8,6 +8,8 @@ return [
 
     'debug' => (bool) env('APP_DEBUG', false),
 
+    'storefront_enabled' => (bool) env('STOREFRONT_ENABLED', false),
+
     'url' => env('APP_URL', 'http://localhost'),
 
     'timezone' => 'Asia/Ho_Chi_Minh',

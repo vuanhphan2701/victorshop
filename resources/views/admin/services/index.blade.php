@@ -114,7 +114,9 @@
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right space-x-3 whitespace-nowrap">
-                                <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="text-xs text-[#16202E]/70 hover:text-[#0068FF]">Xem</a>
+                                @if(config('app.storefront_enabled', false))
+                                    <a href="{{ route('services.show', $service->slug) }}" target="_blank" class="text-xs text-[#16202E]/70 hover:text-[#0068FF]">Xem</a>
+                                @endif
                                 <a href="{{ route('admin.services.edit', $service) }}" class="text-xs font-semibold text-[#0068FF] hover:underline">Sửa & Giá</a>
                                 <form action="{{ route('admin.services.destroy', $service) }}" method="POST" class="inline" onsubmit="return confirm('Xóa dịch vụ này?');">
                                     @csrf
